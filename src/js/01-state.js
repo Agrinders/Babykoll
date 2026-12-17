@@ -24,7 +24,7 @@ const BAG=["Mammajournal och legitimation","Bekväma kläder och morgonrock","Am
 function defaults(){return{
   cfg:{ts:0,mode:"cycle",cyc:28,per:5,due:"",bname:"",bbirth:"",started:false,example:false,
     pill:{on:false,time:"21:00"},
-    rem:{soon:true,late:true,fert:true,ovu:true,pill:true,log:false,feed:true,feedH:3,appt:true},
+    rem:{soon:true,late:true,fert:true,ovu:true,pill:true,log:false,feed:false,feedH:3,appt:true},
     theme:"auto",sound:true,click:true,toasts:true,
     goals:[],saved:[],jr:{},seenSt:"",partner:"",share:{on:false,code:"",name:"",what:{phase:true,period:true,mood:true,sym:true}}},
   days:{ts:0,d:{}},

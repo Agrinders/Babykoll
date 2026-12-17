@@ -2,7 +2,7 @@
 let CHAT=[],SAMPLE,ASKING=null;
 const SUGG={cycle:["Varför är min mens sen?","Är min cykel normal?","Vad hjälper mot PMS?","Vad betyder mina flytningar?"],ttc:["När ska vi ha sex den här cykeln?","När kan jag göra ett test?","Hur läser jag min temperaturkurva?","Hur länge brukar det ta att bli gravid?"],preg:["Vad händer den här veckan?","Vad får jag inte äta?","Är halsbränna normalt?","Vad ska jag fråga barnmorskan?"],baby:["Får bebisen i sig tillräckligt?","Hur mycket ska bebisen sova?","Tips för nätterna","När börjar man med smakportioner?"]};
 function askCtx(){compute();const T=today(),v=D.days.d[T]||{},m=D.cfg.mode;let s="Läge: "+MODES[m][0]+". Idag: "+T+".\n";
-  if((m==="cycle"||m==="ttc")&&CUR)s+=`Cykeldag ${CUR.cd}, fas: ${PHN[phaseOf(T)]||"okänd"}. ${CUR.late?"Mensen är "+CUR.late+" dagar sen.":"Nästa mens väntas "+CUR.next+"."} Trolig ägglossning ${CUR.ov}${CUR.o?" (bekräftad)":""}.\n`;
+  if((m==="cycle"||m==="ttc")&&CUR)s+=`Cykeldag ${CUR.cd}, fas: ${PHN[phaseOf(T)]||"okänd"}. ${CUR.late?"Mensen är "+CUR.late+" dagar sen.":"Nästa mens väntas "+CUR.lo+" – "+CUR.hi+" (median "+CUR.next+")."} ${CUR.o?"Ägglossning bekräftad "+CUR.ov:"Uppskattad ägglossning "+CUR.ov+" ±2 dagar"}. Prognoser är osäkra och är aldrig preventivmedel.\n`;
   if(m==="preg"){const P=pregInfo();if(P)s+=`Vecka ${P.w}+${P.d}, BF ${P.due}.\n`}
   if(m==="baby"){const A=babyAge();if(A)s+=`Barnet är ${A.txt}.\n`}
   const today_=[...(v.sym||[]),...(v.mood||[])].map(k=>ALLSYM[k]);if(today_.length)s+="Loggat idag: "+today_.join(", ")+".\n";

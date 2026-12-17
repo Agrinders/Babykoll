@@ -1,6 +1,6 @@
 /* Daily insight stories: a few short cards for today, opened full screen and stepped through like stories. */
 function ctxNow(){compute();const T=today(),m=D.cfg.mode,v=D.days.d[T]||{},c={mode:m,name:"",sym:(v.sym||[]).map(k=>ALLSYM[k]),mood:(v.mood||[]).map(k=>ALLSYM[k]),day:T};
-  if((m==="cycle"||m==="ttc")&&CUR){c.phase=phaseNow(T);c.cd=CUR.cd;c.to=CUR.to;c.late=CUR.late;c.ch=chance(T);c.next=CUR.next;c.ov=CUR.ov;c.inPer=CUR.inPer;c.pred=predictSym().slice(0,3).map(p=>p.n)}
+  if((m==="cycle"||m==="ttc")&&CUR){c.phase=phaseNow(T);c.cd=CUR.cd;c.to=CUR.to;c.late=CUR.late;c.ch=chance(T);c.next=CUR.next;c.ov=CUR.ov;c.inWin=CUR.inWin;c.inPer=CUR.inPer;c.pred=predictSym().slice(0,3).map(p=>p.n)}
   if(m==="preg"){const P=pregInfo();if(P){c.w=P.w;c.d=P.d;c.left=P.left;c.tri=P.tri}}
   if(m==="baby"){const A=babyAge();if(A){c.bd=A.d;c.btxt=A.txt}c.bname=D.cfg.bname}
   return c}
@@ -18,7 +18,7 @@ function dailyStories(c,forP){const N=c.name||"hen",S=[],dayN=Math.floor(dOf(c.d
   else if(c.mode==="baby"&&c.bd!=null&&c.bd>=0){const B=bage(c.bd),n=c.bname||"Bebisen";
     S.push({t:n+" idag",em:"👶",bg:"c3",sub:c.btxt,text:B[2]});S.push({t:"Sömn",em:"😴",bg:"c5",text:B[3]});S.push({t:"Mat",em:"🍼",bg:"c2",text:B[4],act:forP?null:["Logga en måltid","go:g"]});S.push({t:forP?"Så kan du stötta":"Dagens tips",em:"💡",bg:"c4",text:forP?"Ta över en matning, ett blöjbyte eller en promenad så att det blir tid för vila.":B[5]})}
   else if(c.phase){const P=PHASE[c.phase];
-    S.push({t:forP?"Kroppen idag":"Din kropp idag",em:P.em,bg:P.bg,sub:"Cykeldag "+c.cd+" · "+PHN[c.phase],text:P.body,stat:c.inPer?"Mens":c.late?"Mensen är "+c.late+" d sen":c.to===0?"Mens väntas idag":"Mens om "+c.to+" d"});
+    S.push({t:forP?"Kroppen idag":"Din kropp idag",em:P.em,bg:P.bg,sub:"Cykeldag "+c.cd+" · "+PHN[c.phase],text:P.body,stat:c.inPer?"Mens":c.late?"Mensen är "+c.late+" d sen":c.inWin?"Mens kan komma när som helst":"Mens om ca "+c.to+" d"});
     S.push({t:"Möjliga symtom",em:"🩺",bg:"c4",list:[...new Set([...(c.pred||[]),...P.sym])].slice(0,5),text:c.pred&&c.pred.length?(forP?"Utifrån det som brukar återkomma.":"Utifrån det du brukar logga i den här fasen."):"Vanligt i den här fasen.",act:forP?null:["Logga symtom","log"]});
     if(!forP||D.cfg.mode==="ttc")S.push({t:"Chans att bli gravid: "+CH[c.ch||0].toLowerCase(),em:c.ch===2?"✨":c.ch===1?"🌤️":"🌙",bg:c.ch?"c2":"c5",text:c.ch===2?"Du är i det fertila fönstret, nära ägglossningen.":c.ch===1?"Du är i början eller slutet av det fertila fönstret.":"Låg chans idag. Prognoser fungerar aldrig som preventivmedel.",act:forP?null:["Se fertila dagar","go:g"]});
     S.push(forP?{t:"Så kan du stötta",em:"🤝",bg:"c2",text:P.help}:{t:"Dagens tips",em:"💡",bg:"c2",text:P.tip});

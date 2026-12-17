@@ -1,19 +1,19 @@
-/* Symptom forecast: symptoms you log in the same phase most cycles, placed on the coming week. */
-function predictSym(){if(!CUR||!ST)return[];const T=today(),out=[];
-  patterns().filter(p=>p.tot>=3&&p.share>=.5).forEach(p=>{let first=null;for(let i=0;i<10;i++){const d=addD(T,i);if(phaseNow(d)===p.top){first=d;break}}if(first)out.push({k:p.k,n:ALLSYM[p.k],first,ph:p.top,share:p.share})});
+/* Symptom forecast: only symptoms that passed the cycle-pattern test, placed on the days before (or the first days of) the next predicted period. */
+function predictSym(){if(!CUR||!ST||!CUR.next)return[];const T=today(),CP=cyclePatterns(),out=[];
+  Object.entries(CP).forEach(([k,c])=>{const a=c.type==="pms"?addD(CUR.next,-7):CUR.next,b=c.type==="pms"?addD(CUR.next,-1):addD(CUR.next,2);let first=a<T?T:a;if(first>b||diffD(T,first)>10)return;out.push({k,n:ALLSYM[k],first,ph:c.type,share:c.share,hits:c.hits,ev:c.ev})});
   return out.sort((a,b)=>a.first.localeCompare(b.first))}
 const whenTxt=d=>{const n=diffD(today(),d);return n===0?"idag":n===1?"i morgon":"om "+n+" dagar"};
-function predictCard(){if(!CUR)return"";const L=predictSym(),has=patterns().some(p=>p.tot>=3&&p.share>=.5);
-  return`<div class="sheet"><b class="head">Symtomprognos</b>${L.length?L.slice(0,4).map(p=>`<div class="hd"><b>${esc(p.n)}</b><span class="v">${whenTxt(p.first)}</span><small>Brukar komma under ${PHN[p.ph].toLowerCase()} (${Math.round(p.share*100)} % av gångerna)</small></div>`).join(""):`<p class="note" style="margin:0">${has?"Inget av det du brukar känna väntas de närmaste tio dagarna.":"Logga symtom och humör i några cykler så förutser Bäbiskoll när de brukar komma."}</p>`}</div>`}
+function predictCard(){if(!CUR)return"";const L=predictSym(),has=Object.keys(cyclePatterns()).length>0;
+  return`<div class="sheet"><b class="head">Symtomprognos</b>${L.length?L.slice(0,4).map(p=>`<div class="hd"><b>${esc(p.n)}</b><span class="v">${whenTxt(p.first)}</span><small>Har kommit ${PATN[p.ph]} i ${p.hits} av ${p.ev} cykler · prognosen är osäker ±${CUR.w} dagar</small></div>`).join(""):`<p class="note" style="margin:0">${has?"Inget av det du brukar känna väntas de närmaste tio dagarna.":"Logga symtom och humör varje dag i minst två cykler så förutser Bäbiskoll när de brukar komma."}</p>`}</div>`}
 /* Cycle trends: length and period over time against the usual range for adults. */
 function trendCard(){const C=ST.cl.filter(c=>c.ok);if(C.length<2)return`<div class="sheet"><b class="head">Cykeltrender</b><p class="note" style="margin:0">Logga minst tre mens så visas hur din cykel förändras över tid.</p></div>`;
   const pts=C.map((c,i)=>({x:i,y:c.len})),pp=C.map((c,i)=>({x:i,y:c.per})),xl=[[0,fmtD(C[0].s)],[C.length-1,fmtD(C[C.length-1].s)]],l3=C.slice(-3).map(c=>c.len),p3=C.slice(-6,-3).map(c=>c.len);
-  const dlt=p3.length?avg(l3)-avg(p3):0,out=C.filter(c=>c.len<21||c.len>35).length,po=C.filter(c=>c.per>7).length;
+  const dlt=p3.length?avg(l3)-avg(p3):0,out=C.filter(c=>c.len<24||c.len>38).length,po=C.filter(c=>c.per>8).length;
   const msg=Math.abs(dlt)>=2?`Dina senaste tre cykler är i snitt ${fmtN(Math.abs(dlt))} dagar ${dlt>0?"längre":"kortare"} än de tre före.`:"Din cykellängd är stabil.";
-  return`<div class="sheet"><b class="head">Cykeltrender</b><p class="note" style="margin:0">${msg}${out?` ${out} ${out===1?"cykel låg":"cykler låg"} utanför 21–35 dagar.`:" Alla cykler ligger inom 21–35 dagar, som räknas som normalt."}</p>
-  ${lineChart(pts,{y0:Math.min(20,...pts.map(p=>p.y))-1,y1:Math.max(37,...pts.map(p=>p.y))+1,dec:0,hb:[21,35,"var(--fer)"],col:"var(--pen)",xl,label:"Cykellängd över tid"})}
-  <div class="lbl" style="margin-top:12px">Mensens längd</div>${lineChart(pp,{y0:0,y1:Math.max(9,...pp.map(p=>p.y))+1,dec:0,hb:[2,7,"var(--per)"],col:"var(--per)",h:110,xl,label:"Mensens längd över tid"})}
-  ${po?`<p class="note">⚠️ Mensen har varat längre än sju dagar ${po} ${po===1?"gång":"gånger"}. Ta upp det med vården om det fortsätter.</p>`:""}<div class="legend"><span><i style="background:var(--fer);opacity:.4"></i>Vanligt intervall för vuxna</span></div></div>`}
+  return`<div class="sheet"><b class="head">Cykeltrender</b><p class="note" style="margin:0">${msg}${out?` ${out} ${out===1?"cykel låg":"cykler låg"} utanför 24–38 dagar.`:" Alla cykler ligger inom 24–38 dagar, som räknas som normalt för vuxna (FIGO)."}</p>
+  ${lineChart(pts,{y0:Math.min(22,...pts.map(p=>p.y))-1,y1:Math.max(40,...pts.map(p=>p.y))+1,dec:0,hb:[24,38,"var(--fer)"],col:"var(--pen)",xl,label:"Cykellängd över tid"})}
+  <div class="lbl" style="margin-top:12px">Mensens längd</div>${lineChart(pp,{y0:0,y1:Math.max(9,...pp.map(p=>p.y))+1,dec:0,hb:[2,8,"var(--per)"],col:"var(--per)",h:110,xl,label:"Mensens längd över tid"})}
+  ${po?`<p class="note">⚠️ Mensen har varat längre än åtta dagar ${po} ${po===1?"gång":"gånger"}. Ta upp det med vården om det fortsätter.</p>`:""}<div class="legend"><span><i style="background:var(--fer);opacity:.4"></i>Normalt intervall för vuxna (FIGO 2018). Under de första åren efter första mensen är 21–45 dagar vanligt.</span></div></div>`}
 /* Symptom checker */
 function sheetChecker(){const m=D.cfg.mode;
   if(!CHK){const L=CHECK.slice().sort((a,b)=>(b.m.includes(m)?1:0)-(a.m.includes(m)?1:0));return`<b>Symtomkollen</b><p>Svara på några frågor så får du veta om du kan ta hand om det själv eller bör kontakta vården.</p>${L.map(c=>`<button class="wopt" data-chk="${c.id}"><span class="em">${c.em}</span><span><strong>${esc(c.t)}</strong></span></button>`).join("")}<p class="disc">Symtomkollen ställer ingen diagnos. Vid livsfara: ring 112. Sjukvårdsrådgivning: 1177.</p>`}
