@@ -431,6 +431,30 @@ nav button:active{transform:scale(.92)}
 .rp{background:var(--pen);opacity:.18}
 .btn .rp,#fab .rp,.chip.on .rp{background:#fff;opacity:.3}
 @media (prefers-reduced-motion:reduce){#bg i{animation:none}}
+/* Round quick actions: each action has its own soft colour */
+.ra span{width:62px;height:62px;background:color-mix(in srgb,var(--c) 13%,var(--paper));color:var(--c);box-shadow:0 6px 16px color-mix(in srgb,var(--c) 18%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--c) 14%,transparent)}
+.ra .rai{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ra .rai .f{fill:currentColor;stroke:none;opacity:.22}
+.ra .hi span{background:var(--c);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 40%,transparent)}
+.ra .hi .rai .f{fill:#fff;opacity:.28}
+.hero.pg .ra span{background:rgba(255,255,255,.85)}.hero.pg .ra .hi span{background:var(--c)}
+/* Story cards: white frame, a small dot marks the ones you haven't opened */
+.scard{border-color:rgba(255,255,255,.95);box-shadow:0 4px 16px rgba(90,30,70,.1);position:relative}
+.scard.seen{border-color:rgba(255,255,255,.95)}
+.scard:not(.seen)::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.08)}
+:root[data-theme="dark"] .scard{border-color:rgba(255,255,255,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scard{border-color:rgba(255,255,255,.16)}}
+/* Profile card at the top of the tools tab */
+.prof{display:flex;flex-direction:column;gap:12px}
+.kids{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.kids::-webkit-scrollbar{display:none}
+.kid{flex:none;display:flex;align-items:center;gap:10px;border:1.5px solid var(--rule);background:var(--paper);border-radius:var(--r-lg);padding:8px 14px 8px 8px;min-height:56px;font-weight:700}
+.kid .av{width:40px;height:40px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--pen) 12%,var(--paper));display:grid;place-items:center;font-size:20px}
+.kid small{display:block;font-weight:500;color:var(--soft);font-size:12.5px}
+.kid.on{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 8%,var(--paper))}
+.kid.add{border-style:dashed;color:var(--pen)}
+.kid.add .av{background:color-mix(in srgb,var(--pen) 14%,transparent);font-size:24px;font-weight:600}
+.pinfo{display:flex;align-items:center;gap:14px}.pinfo .av{width:64px;height:64px;border-radius:var(--r-lg);overflow:hidden;flex:none;background:color-mix(in srgb,var(--pen) 12%,var(--paper))}
+.pinfo b{display:block;font-size:20px;letter-spacing:-.02em}.pinfo small{display:block;color:var(--soft)}.pinfo>div{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -440,11 +464,10 @@ nav button:active{transform:scale(.92)}
 <aside id="drawer" aria-label="Meny">
 <div class="dhead"><div class="logo" id="dr_logo">🌸</div><div><h2>Bäbiskoll</h2><p class="sub" id="dr_sub"></p></div></div>
 <div class="sideh">Jag följer</div><div class="mseg" id="dr_mode"></div>
-<button data-sheet="setup"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>Mina uppgifter</button>
+
 <div class="sideh">Verktyg</div>
-<button data-go="k"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Kalender</button><button data-go="a"><svg viewBox="0 0 24 24"><path d="M4 19.5h16M7 16v-5M12 16V7M17 16v-8"/></svg>Mina trender</button><button data-go="f"><svg viewBox="0 0 24 24"><path d="M5 18.5V7a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 7v6.5a2.5 2.5 0 0 1-2.5 2.5H8.5z"/><path d="M9 9.5h6M9 12.5h4"/></svg>Hälsoassistent</button><button data-sheet="checker"><svg viewBox="0 0 24 24"><path d="M9 4.5h6M10 4.5v4l-4.5 9a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 8.5v-4"/><path d="M8 14h8"/></svg>Symtomkollen</button><button data-sheet="report"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/></svg>Rapport till vården</button>
-<div class="sideh">Påminnelser</div>
-<button data-sheet="notif"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Påminnelser</button><button data-sheet="scheds"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Mina scheman</button><button data-sheet="pill"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="m9.5 8.5 5 7"/></svg>P-piller</button>
+<button data-go="f"><svg viewBox="0 0 24 24"><path d="M5 18.5V7a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 7v6.5a2.5 2.5 0 0 1-2.5 2.5H8.5z"/><path d="M9 9.5h6M9 12.5h4"/></svg>Hälsoassistent</button><button data-sheet="checker"><svg viewBox="0 0 24 24"><path d="M9 4.5h6M10 4.5v4l-4.5 9a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 8.5v-4"/><path d="M8 14h8"/></svg>Symtomkollen</button><button data-sheet="report"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/></svg>Rapport till vården</button><button data-sheet="pill"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="m9.5 8.5 5 7"/></svg>P-piller</button>
+
 <div class="sideh">Integritet</div>
 <button data-sheet="anon"><svg viewBox="0 0 24 24"><path d="M3.5 8.5c3-1.5 14-1.5 17 0 0 6-2.5 9-5 9-1.8 0-2.6-2-3.5-2s-1.7 2-3.5 2c-2.5 0-5-3-5-9z"/></svg>Anonymt läge</button><button data-sheet="pin"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>PIN-lås</button><button data-sheet="data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>Mina data</button>
 <div class="sideh">Appen</div>
@@ -486,6 +509,19 @@ const fruitImg=(w,cls)=>img("size/"+FRUIT[Math.min(42,Math.max(4,w))],WEEKS[Math
 const babyImg=(w,cls)=>img("size/baby-"+(w<14?"early":w<28?"mid":"late"),"👶",cls,"Bebisen");
 const modeImg=(m,cls)=>img("modes/"+m,MODES[m][1],cls);
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.classList.contains("ai"))t.replaceWith(document.createTextNode(t.dataset.fb||""))},true);
+/* Round quick-action icons: duotone (soft fill + line) in a colour per action. */
+const rai=(c,body)=>[c,`<svg class="rai" viewBox="0 0 32 32" aria-hidden="true">${body}</svg>`];
+const RAI={
+ drop:rai("var(--per)",'<path class="f" d="M16 4.5c4.6 5.4 8 9.6 8 14a8 8 0 0 1-16 0c0-4.4 3.4-8.6 8-14z"/><path d="M16 4.5c4.6 5.4 8 9.6 8 14a8 8 0 0 1-16 0c0-4.4 3.4-8.6 8-14z"/><path d="M12.5 19.5a3.6 3.6 0 0 0 3.5 3.3"/>'),
+ symptom:rai("#8A6FD6",'<rect class="f" x="7" y="5" width="18" height="22" rx="4"/><rect x="7" y="5" width="18" height="22" rx="4"/><path d="M12 5V3.8M20 5V3.8"/><path d="M16 20.5s-4.2-2.6-4.2-5.4a2.2 2.2 0 0 1 4.2-.9 2.2 2.2 0 0 1 4.2.9c0 2.8-4.2 5.4-4.2 5.4z"/>'),
+ sex:rai("#EE4D7A",'<path class="f" d="M12.5 24s-7-4.4-7-9.6a3.9 3.9 0 0 1 7-2.4 3.9 3.9 0 0 1 7 2.4c0 5.2-7 9.6-7 9.6z"/><path d="M12.5 24s-7-4.4-7-9.6a3.9 3.9 0 0 1 7-2.4 3.9 3.9 0 0 1 7 2.4c0 5.2-7 9.6-7 9.6z"/><path d="M20.8 10.2a3.3 3.3 0 0 1 5.7 2.3c0 2.6-2.3 5-4.4 6.6"/>'),
+ temp:rai("#E0803F",'<path class="f" d="M13 19.2V7.5a3 3 0 0 1 6 0v11.7a5.5 5.5 0 1 1-6 0z"/><path d="M13 19.2V7.5a3 3 0 0 1 6 0v11.7a5.5 5.5 0 1 1-6 0z"/><circle cx="16" cy="23.5" r="2.2" fill="currentColor"/><path d="M16 21.3V12M22.5 9h2.5M22.5 13h2.5"/>'),
+ weight:rai("#1F9E92",'<rect class="f" x="5.5" y="6" width="21" height="21" rx="6"/><rect x="5.5" y="6" width="21" height="21" rx="6"/><path d="M11 14.5a6.4 6.4 0 0 1 10 0"/><path d="M16 15l1.8-2.6"/>'),
+ growth:rai("var(--pen)",'<rect class="f" x="9" y="3.5" width="9" height="25" rx="2.5"/><rect x="9" y="3.5" width="9" height="25" rx="2.5"/><path d="M9 8.5h3.5M9 13h5M9 17.5h3.5M9 22h5"/><circle cx="23.5" cy="10" r="2.6"/><path d="M20 19.5c.3-3 1.6-5 3.5-5s3.2 2 3.5 5"/>'),
+ breastL:rai("#1F9E92",'<path class="f" d="M16 5c4.4 5 7.6 9 7.6 13.2a7.6 7.6 0 0 1-15.2 0C8.4 14 11.6 10 16 5z"/><path d="M16 5c4.4 5 7.6 9 7.6 13.2a7.6 7.6 0 0 1-15.2 0C8.4 14 11.6 10 16 5z"/><path d="M13.2 15.5l2.8 6 2.8-6" stroke-width="2.2"/>'),
+ breastR:rai("#1F9E92",'<path class="f" d="M16 5c4.4 5 7.6 9 7.6 13.2a7.6 7.6 0 0 1-15.2 0C8.4 14 11.6 10 16 5z"/><path d="M16 5c4.4 5 7.6 9 7.6 13.2a7.6 7.6 0 0 1-15.2 0C8.4 14 11.6 10 16 5z"/><path d="M13.3 15v7M18.7 15v7M13.3 18.5h5.4" stroke-width="2.2"/>'),
+ diaper:rai("#8A6FD6",'<path class="f" d="M5 9h22l-1.6 6.5A9.6 9.6 0 0 1 16 23a9.6 9.6 0 0 1-9.4-7.5z"/><path d="M5 9h22l-1.6 6.5A9.6 9.6 0 0 1 16 23a9.6 9.6 0 0 1-9.4-7.5z"/><path d="M10.5 9v3.5M21.5 9v3.5"/><circle cx="16" cy="15.5" r="1.4" fill="currentColor"/>'),
+ sleep:rai("#5A6FD6",'<path class="f" d="M24.5 19.2A9.8 9.8 0 0 1 12.8 7.5a9.8 9.8 0 1 0 11.7 11.7z"/><path d="M24.5 19.2A9.8 9.8 0 0 1 12.8 7.5a9.8 9.8 0 1 0 11.7 11.7z"/><path d="M21 5.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7zM25.5 11l.5 1 1 .5-1 .5-.5 1-.5-1-1-.5 1-.5z" fill="currentColor" stroke-width="1"/>')};
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -514,7 +550,7 @@ function defaults(){return{
     pill:{on:false,time:"21:00"},
     rem:{soon:true,late:true,fert:true,ovu:true,pill:true,log:false,feed:false,feedH:3,appt:true},
     theme:"auto",sound:true,click:true,toasts:true,
-    goals:[],saved:[],jr:{},seenSt:"",partner:"",share:{on:false,code:"",name:"",what:{phase:true,period:true,mood:true,sym:true}}},
+    babies:[],bid:"",goals:[],saved:[],jr:{},seenSt:"",partner:"",share:{on:false,code:"",name:"",what:{phase:true,period:true,mood:true,sym:true}}},
   days:{ts:0,d:{}},
   baby:{ts:0,feeds:[],diapers:[],sleeps:[],growth:[],run:null,other:[],types:[],sched:[]},
   preg:{ts:0,kicks:[],cons:[],bag:BAG.map(n=>({id:uid(),n,on:false})),appts:[],w:[]}}}
@@ -533,7 +569,7 @@ function cleanDay(iso){const v=D.days.d[iso];if(!v)return;Object.keys(v).forEach
 /* Premium state shared by several files (declared here because start-up uses them). */
 let ANON=lsGet("babiskoll.anon",false),UID=null,DB=null,USER=null,TTS=undefined,DL=undefined;
 let CHCOL=null,MYCH=null,CHERR=0,THR=null,PCOL=null,PUNSUB=null,PERR="",GOALS=[];
-let LASTSEG={i:"i",c:"c"},VSEG={},LDAY=null,SED=null,LPK="feedL",REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";
+let SETUPNEW=false,LASTSEG={i:"i",c:"c"},VSEG={},LDAY=null,SED=null,LPK="feedL",REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";
 /* Notifications, sounds and taps work the same way as in kronkoll. */
 const TICON={save:'<path d="m5 12.5 4.5 4.5L19 7"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7"/>',
   per:'<path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>',
@@ -705,20 +741,20 @@ function heroCycle(){if(!CUR)return`<div class="sheet hero"><div class="ring"><d
   const paint=i=>{const d=addD(C.L,i),m=MAP[d]||{};return m.p?["var(--per)"]:m.pp?["var(--per)",.4]:m.o?["var(--fer)"]:m.f?["var(--fer)",.4]:["var(--rule)"]};
   return`<div class="sheet hero">${weekStrip()}<div class="ring ${rc}"><div class="in"><span class="lbl">${lbl}</span><span class="big">${big}</span><small>${esc(sm)}</small></div>${ringSVG(n,paint,C.cd-1)}</div>
   <div class="chips" style="justify-content:center"><span class="tag">Cykeldag ${C.cd}</span><span class="tag ${phaseOf(T)==="fertil"?"f":"l"}">${PHN[phaseOf(T)]||"–"}</span>${C.next?`<span class="tag">Nästa mens ${rangeTxt(C.lo,C.hi)}</span>`:""}</div>
-  ${raRow([[C.inPer?"editPer":"perStart",drop,C.inPer?"Ändra mens":"Mensen kom",1],["log:"+T,'<path d="M12 5v14M5 12h14"/>',"Symtom"],["log:"+T,'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',"Sex"],["log:"+T,'<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/>',"Temperatur"]])}</div></div>`}
+  ${raRow([[C.inPer?"editPer":"perStart","drop",C.inPer?"Ändra mens":"Mensen kom",1],["log:"+T,"symptom","Symtom"],["log:"+T,"sex","Sex"],["log:"+T,"temp","Temperatur"]])}</div></div>`}
 function heroPreg(){const P=pregInfo();if(!P)return`<div class="sheet hero"><div class="logo" style="margin:0 auto 10px">🤰</div><b class="head">Grattis!</b><p class="note">Ange beräknat förlossningsdatum (BF) så följer vi graviditeten vecka för vecka.</p><div class="hbtns"><button class="btn" data-sheet="setup">Ange BF</button></div></div>`;
   const w=Math.min(42,Math.max(4,P.w)),W=WEEKS[w],sz=Math.round(44+Math.min(38,w-4)*1.5),T=today(),tri=[0,1,2].map(i=>Math.max(0,Math.min(1,(P.g-[0,98,196][i])/[98,98,84][i])));
   return`<div class="sheet hero pg">${weekStrip()}<button class="womb" data-sheet="week" aria-label="Läs om vecka ${w}"><i class="glow"></i><i class="beat"></i><span class="wbaby">${babyImg(w)}</span><span class="wfruit">${fruitImg(w)}</span></button>
   <button class="wkb" data-sheet="week">${P.w} ${P.w===1?"vecka":"veckor"}, ${P.d} ${P.d===1?"dag":"dagar"}<span aria-hidden="true">›</span></button><p class="note" style="margin:2px 0 0">Lika stor som ${W[0]} · ca ${W[2]}${W[3]?", "+W[3]:""}</p>
-  ${raRow([["sheet:week",'<circle cx="12" cy="9" r="4"/><path d="M8.5 12.5c-2 1.5-3 3.6-3 6h13c0-2.4-1-4.5-3-6"/>',"Bebisens tillväxt",1],["log:"+T,'<path d="M12 5v14M5 12h14"/>',"Symtom"],["log:"+T,'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',"Sex"],["log:"+T,'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0l-2.5 3"/>',"Vikt"]])}</div>
+  ${raRow([["sheet:week","growth","Bebisens tillväxt",1],["log:"+T,"symptom","Symtom"],["log:"+T,"sex","Sex"],["log:"+T,"weight","Vikt"]])}</div>
   <div class="sheet"><b class="head" style="margin:0">${P.left>0?P.left+" dagar kvar":P.left===0?"BF är idag!":Math.abs(P.left)+" dagar över BF"}</b><p class="note" style="margin-top:2px">BF ${fmtD(P.due,{day:"numeric",month:"long",year:"numeric"})} · Trimester ${P.tri}</p>
   <div class="tri">${tri.map(x=>`<i><b style="width:${x*100}%"></b></i>`).join("")}</div><div><span>1:a</span><span>2:a</span><span>3:e</span></div></div>`}
-function raRow(L){return`<div class="ra">${L.map(([a,ic,n,hi])=>{const[k,v]=a.split(":");return`<button ${k==="log"?`data-log="${v}"`:k==="sheet"?`data-sheet="${v}"`:k==="la"?`data-la="${v}"`:`data-act="${k}"`} class="${hi?"hi":""}"><span>${ico(ic)}</span>${n}</button>`}).join("")}</div>`}
+function raRow(L){return`<div class="ra">${L.map(([a,ic,n,hi])=>{const[k,v]=a.split(":"),R=RAI[ic];return`<button style="--c:${R?R[0]:"var(--pen)"}" ${k==="log"?`data-log="${v}"`:k==="sheet"?`data-sheet="${v}"`:k==="la"?`data-la="${v}"`:`data-act="${k}"`} class="${hi?"hi":""}"><span>${R?R[1]:ico(ic)}</span>${n}</button>`}).join("")}</div>`}
 function heroBaby(){const A=babyAge(),B=D.baby,n=D.cfg.bname||"Bebisen";if(!A)return`<div class="sheet hero"><div class="logo" style="margin:0 auto 10px">👶</div><b class="head">Välkommen, lilla du!</b><p class="note">Ange namn och födelsedag så kommer du igång.</p><div class="hbtns"><button class="btn" data-sheet="setup">Fyll i</button></div></div>`;
   const T=today(),tf=B.feeds.filter(f=>isoOf(new Date(f.t))===T),td=B.diapers.filter(f=>isoOf(new Date(f.t))===T),ts=B.sleeps.filter(s=>isoOf(new Date(s.e||Date.now()))===T).reduce((s,x)=>s+((x.e||Date.now())-x.s),0),lf=[...B.feeds].sort((a,b)=>b.t-a.t)[0];
   return`<div class="sheet hero"><div class="logo" style="margin:0 auto 6px;background:linear-gradient(150deg,#b9a6ff,#7a5ad8)">👶</div><b class="head" style="margin:0">${esc(n)}</b><p class="note" style="margin-top:2px">${esc(A.txt)}</p>
   <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px"><div class="tile"><span class="lbl">Måltider</span><b>${tf.length}</b></div><div class="tile"><span class="lbl">Blöjor</span><b>${td.length}</b></div><div class="tile"><span class="lbl">Sömn</span><b>${(ts/36e5).toLocaleString("sv-SE",{maximumFractionDigits:1})} h</b></div></div>
-  <p class="note">${lf?"Senaste måltiden för "+dur(Date.now()-lf.t)+" sedan":"Ingen måltid loggad än"}</p>${raRow([["la:feedL",'<path d="M12 21c-4 0-7-3-7-7 0-3 2-5.5 4-7l3-3 3 3c2 1.5 4 4 4 7 0 4-3 7-7 7z"/>',B.run&&B.run.k==="L"?"Stoppa amning":"Amning V",B.run&&B.run.k==="L"],["la:feedR",'<path d="M12 21c-4 0-7-3-7-7 0-3 2-5.5 4-7l3-3 3 3c2 1.5 4 4 4 7 0 4-3 7-7 7z"/>',B.run&&B.run.k==="R"?"Stoppa amning":"Amning H",B.run&&B.run.k==="R"],["la:diaper",'<path d="M4 7h16l-2 6a6 6 0 0 1-12 0z"/>',"Blöja"],["la:sleep",'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',B.run&&B.run.k==="S"?"Vaknade":"Sover",B.run&&B.run.k==="S"]])}</div>`}
+  <p class="note">${lf?"Senaste måltiden för "+dur(Date.now()-lf.t)+" sedan":"Ingen måltid loggad än"}</p>${raRow([["la:feedL","breastL",B.run&&B.run.k==="L"?"Stoppa":"Amning V",B.run&&B.run.k==="L"],["la:feedR","breastR",B.run&&B.run.k==="R"?"Stoppa":"Amning H",B.run&&B.run.k==="R"],["la:diaper","diaper","Blöja"],["la:sleep","sleep",B.run&&B.run.k==="S"?"Vaknade":"Sover",B.run&&B.run.k==="S"]])}</div>`}
 function heroToday(){const T=today(),v=D.days.d[T]||{},it=[];if(v.flow)it.push(["p","Mens: "+FLOW[v.flow].toLowerCase()]);(v.sym||[]).forEach(k=>it.push(["",ALLSYM[k]]));(v.mood||[]).forEach(k=>it.push(["l",ALLSYM[k]]));if(v.dis)it.push(["f",DIS.find(x=>x[0]===v.dis)?.[1]]);if(v.temp)it.push(["f",fmtN(v.temp,2)+" °C"]);if(v.ovu)it.push(["f","Äl-test "+(v.ovu==="pos"?"positivt":"negativt")]);if(v.preg)it.push(["l","Grav.test "+({neg:"negativt",weak:"svagt positivt",pos:"positivt"})[v.preg]]);if(v.water)it.push(["",v.water+" glas vatten"]);if(v.sleep)it.push(["",v.sleep+" h sömn"]);if(v.w)it.push(["",fmtN(v.w)+" kg"]);
   return`<div class="sheet"><b class="head">Loggat idag</b>${it.length?`<div class="chips">${it.map(([c,t])=>`<span class="chip ${c} on">${esc(t)}</span>`).join("")}</div>${v.note?`<p class="note">“${esc(v.note)}”</p>`:""}`:`<p class="note" style="margin:0">Inget loggat än. Hur mår du idag?</p>`}<button class="lnk" data-add data-log="${T}">${it.length?"Ändra dagens logg":"Logga idag"}</button></div>`}
 function pillCard(){if(!D.cfg.pill.on||D.cfg.mode==="preg")return"";const T=today(),on=!!(D.days.d[T]||{}).pill;return`<div class="sheet"><div class="set"><span>💊 P-piller<small>${on?"Taget idag":"Påminnelse kl "+D.cfg.pill.time}</small></span><button class="btn ${on?"out":""}" data-act="pill" style="min-height:40px;padding:8px 14px">${on?"Ångra":"Tagit"}</button></div></div>`}
@@ -882,7 +918,7 @@ function babyStats(){const T=today(),days=Array.from({length:7},(_,i)=>addD(T,i-
   const sl=days.map(d=>B.sleeps.filter(s=>s.e&&isoOf(new Date(s.e))===d).reduce((t,s)=>t+(s.e-s.s),0)/36e5),G=B.growth.filter(g=>g.w).sort((a,b)=>a.d.localeCompare(b.d)).map(g=>({x:diffD(D.cfg.bbirth||g.d,g.d),y:g.w/1000,d:g.d}));
   return`<div class="sheet"><b class="head">Måltider per dag</b>${barChart(lb,cnt(B.feeds,x=>x.t),{col:"var(--lav)",label:"Måltider senaste veckan"})}</div><div class="sheet"><b class="head">Sömn per dag (h)</b>${barChart(lb,sl,{col:"var(--fer)",label:"Sömn senaste veckan"})}<p class="note">Bara loggad sömn räknas. Spannet är stort: nyfödda sover i snitt runt 14–15 timmar, men 9–20 timmar är normalt.</p></div><div class="sheet"><b class="head">Blöjor per dag</b>${barChart(lb,cnt(B.diapers,x=>x.t),{col:"var(--per)",label:"Blöjor senaste veckan"})}</div>
   <div class="sheet"><b class="head">Viktkurva</b>${lineChart(G,{col:"var(--lav)",dec:1,pad:.3,label:"Viktkurva",xl:G.length?[[G[0].x,fmtD(G[0].d)],[G[G.length-1].x,fmtD(G[G.length-1].d)]]:[],empty:"Lägg in minst två viktmätningar."})}</div>`}
-function renderG(){const m=D.cfg.mode;$("g").innerHTML=m==="preg"?renderPreg():m==="baby"?renderBaby():renderTTC();toolTabs()}
+function renderG(){const m=D.cfg.mode;$("g").innerHTML=profCard()+(m==="preg"?renderPreg():m==="baby"?renderBaby():renderTTC());toolTabs()}
 /* Live timers */
 setInterval(()=>{document.querySelectorAll("[data-run]").forEach(el=>{const k=el.dataset.run;if(k==="mf"&&KICK){const l=Math.max(0,KICK.s+15*6e4-Date.now());el.textContent=l?Math.ceil(l/6e4)+" min kvar":"Klart – hur kändes det?"}if(k==="con"&&CON)el.textContent=Math.round((Date.now()-CON)/1000)+" s";if(k==="baby"&&D.baby.run)el.textContent=dur(Date.now()-D.baby.run.s)})},1000);
 function stopRun(){const r=D.baby.run;if(!r)return;const now=Date.now();if(r.k==="S")D.baby.sleeps.push({id:uid(),s:r.s,e:now});else if(r.k==="T")D.baby.other.push({id:uid(),t:r.s,k:"tummy",v:Math.max(1,Math.round((now-r.s)/6e4))+" min"});else D.baby.feeds.push({id:uid(),t:r.s,type:r.k,min:Math.max(1,Math.round((now-r.s)/6e4))});D.baby.run=null;persist("baby");toast(RUNN[r.k]+" sparad · "+dur(now-r.s),"baby")}
@@ -899,11 +935,11 @@ const STL={st_c:[18,45,"dagar"],st_p:[2,10,"dagar"],st_f:[1,8,"h"],st_ml:[10,300
 document.addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b)return;const o=$(b.dataset.st),[lo,hi,u]=STL[o.id],step=o.id==="st_ml"?10:1,v=Math.max(lo,Math.min(hi,+o.dataset.v+ +b.dataset.d*step));o.dataset.v=v;o.textContent=v+" "+u});
 function sheetSetup(){const m=D.cfg.mode;
   if(m==="preg")return`<b>Graviditet</b><p>Har du fått BF vid ultraljud? Använd det – i Sverige sätts BF med ultraljud och det är säkrare än att räkna från mensen.</p><div class="form"><label for="su_due">BF enligt ultraljud</label>${dbtn("su_due",D.cfg.due)}<label for="su_lmp">… eller första dagen på senaste mens</label>${dbtn("su_lmp","")}<label>Din vanliga cykellängd</label>${stp("st_c",D.cfg.cyc,"dagar")}<label for="su_ivf">… eller datum för embryoåterföring (IVF)</label>${dbtn("su_ivf","")}<div class="seg" id="su_ea"><button class="on" data-ea="5">Dag 5-embryo</button><button data-ea="3">Dag 3-embryo</button><button data-ea="2">Dag 2-embryo</button></div></div><p class="note" id="su_wk"></p><div class="mact"><button class="btn out" data-act="close">Avbryt</button><button class="btn" data-act="saveSetup">Spara</button></div>`;
-  if(m==="baby")return`<b>Om bebisen</b><div class="form"><label for="su_n">Namn eller smeknamn</label><input id="su_n" maxlength="30" value="${esc(D.cfg.bname)}" autocomplete="off"><label for="su_b">Födelsedag</label>${dbtn("su_b",D.cfg.bbirth||today())}</div><div class="mact"><button class="btn out" data-act="close">Avbryt</button><button class="btn" data-act="saveSetup">Spara</button></div>`;
+  if(m==="baby")return`<b>${SETUPNEW?"Lägg till bebis":"Om "+esc(D.cfg.bname||"bebisen")}</b>${SETUPNEW?"<p>Loggar, tillväxt och scheman hålls isär per bebis. Byt mellan dem i fliken Bebis.</p>":""}<div class="form"><label for="su_n">Namn eller smeknamn</label><input id="su_n" maxlength="30" value="${SETUPNEW?"":esc(D.cfg.bname)}" autocomplete="off"><label for="su_b">Födelsedag</label>${dbtn("su_b",SETUPNEW?today():D.cfg.bbirth||today())}</div>${!SETUPNEW&&D.cfg.babies.length>1?`<button class="lnk" data-act="rmBaby" style="color:var(--bad)">Ta bort ${esc(D.cfg.bname||"bebisen")}</button>`:""}<div class="mact"><button class="btn out" data-act="close">Avbryt</button><button class="btn" data-act="saveSetup">Spara</button></div>`;
   return`<b>Din cykel</b><p>Används tills du har loggat några cykler – sedan lär sig Bäbiskoll av dina egna data.</p><div class="form"><label for="su_l">Första dagen på senaste mens</label>${dbtn("su_l",ST.last?ST.last.s:"")}<label>Vanlig cykellängd</label>${stp("st_c",D.cfg.cyc,"dagar")}<label>Hur länge mensen brukar pågå</label>${stp("st_p",D.cfg.per,"dagar")}</div><div class="mact"><button class="btn out" data-act="close">Avbryt</button><button class="btn" data-act="saveSetup">Spara</button></div>`}
 function saveSetup(){const m=D.cfg.mode;
   if(m==="preg"){let due=$("su_due").value;const l=$("su_lmp").value,iv=$("su_ivf").value,ea=+(($("su_ea").querySelector(".on")||{}).dataset||{}).ea||5;if(iv)due=addD(iv,266-ea);else if(l)due=addD(l,280+(+$("st_c").dataset.v-28));if(!due){toast("Välj ett datum","warn");return}if(diffD(today(),due)>300||diffD(today(),due)<-30){toast("Datumet verkar inte stämma · Kontrollera BF","warn");return}D.cfg.due=due;persist("cfg");const P=pregInfo();toast("Vecka "+P.w+"+"+P.d+" · BF "+fmtD(due,{day:"numeric",month:"long"}),"baby")}
-  else if(m==="baby"){D.cfg.bname=$("su_n").value.trim();D.cfg.bbirth=$("su_b").value;persist("cfg");toast((D.cfg.bname||"Bebisen")+" är tillagd","baby")}
+  else if(m==="baby"){const n=$("su_n").value.trim(),b=$("su_b").value;if(!b){toast("Välj födelsedag","warn");return}if(SETUPNEW){addBaby(n,b)}else{D.cfg.bname=n;D.cfg.bbirth=b;syncBaby();persist("cfg");toast((n||"Bebisen")+" är sparad","baby")}SETUPNEW=false}
   else{D.cfg.cyc=+$("st_c").dataset.v;D.cfg.per=+$("st_p").dataset.v;persist("cfg");const l=$("su_l").value;
     if(l){if(l>today()){toast("Datumet ligger i framtiden","warn");return}if(!periods().some(p=>p.s<=l&&p.e>=l)){for(let i=0;i<D.cfg.per;i++){const d=addD(l,i);if(d>today())break;const v=day(d,true);if(!v.flow)v.flow=i===0?2:i<3?3:i<D.cfg.per-1?2:1}persist("days")}}
     toast("Sparat · Prognosen är uppdaterad","per")}
@@ -924,7 +960,7 @@ function sheetAppt(){return`<b>Nytt besök</b><div class="form"><label for="ap_n
 function sheetBottle(){return`<b>Flaska</b><p>Hur mycket drack ${esc(D.cfg.bname||"bebisen")}?</p>${stp("st_ml",lsGet("babiskoll.ml",90),"ml")}<div class="seg" style="margin-top:14px"><button class="on" data-bt="B">Ersättning/bröstmjölk</button><button data-bt="F">Fast föda</button></div><div class="mact"><button class="btn out" data-act="close">Avbryt</button><button class="btn" data-act="saveBottle">Spara</button></div>`}
 function sheetDiaper(){return`<b>Blöja</b><div class="qrow" style="margin-top:14px">${[["wet","💧","Kiss"],["dirty","💩","Bajs"],["both","🧷","Båda"]].map(([k,em,n])=>`<button class="qb" data-dia="${k}"><span class="em">${em}</span>${n}</button>`).join("")}</div>`}
 function sheetGrowth(){return`<b>Ny mätning</b><div class="form"><label for="gr_d">Datum</label>${dbtn("gr_d",today())}<label for="gr_w">Vikt (gram)</label><input id="gr_w" inputmode="numeric" placeholder="t.ex. 4350"><label for="gr_l">Längd (cm)</label><input id="gr_l" inputmode="decimal" placeholder="t.ex. 55,5"></div><div class="mact"><button class="btn out" data-act="close">Avbryt</button><button class="btn" data-act="saveGrowth">Spara</button></div>`}
-function openSheetKind(k,arg){if(k==="week"){WKS=null;WKT=+(arg||0)}if(k==="checker")CHK=null;const f={setup:sheetSetup,mode:sheetMode,notif:sheetNotif,pill:sheetPill,report:sheetReport,articles:sheetArticles,art:()=>sheetArt(arg),pin:sheetPin,look:sheetLook,data:sheetData,appt:sheetAppt,bottle:sheetBottle,diaper:sheetDiaper,growth:sheetGrowth}[k]||xsheet(k,arg);if(!f)return;closeDrawer();openSheet(f(arg),k);if(k==="setup"&&D.cfg.mode==="preg")wkHint()}
+function openSheetKind(k,arg){if(k==="setup")SETUPNEW=arg==="new";if(k==="week"){WKS=null;WKT=+(arg||0)}if(k==="checker")CHK=null;const f={setup:sheetSetup,mode:sheetMode,notif:sheetNotif,pill:sheetPill,report:sheetReport,articles:sheetArticles,art:()=>sheetArt(arg),pin:sheetPin,look:sheetLook,data:sheetData,appt:sheetAppt,bottle:sheetBottle,diaper:sheetDiaper,growth:sheetGrowth}[k]||xsheet(k,arg);if(!f)return;closeDrawer();openSheet(f(arg),k);if(k==="setup"&&D.cfg.mode==="preg")wkHint()}
 function wkHint(){const el=$("su_wk");if(!el)return;const l=$("su_lmp").value,d=$("su_due").value,iv=$("su_ivf").value,ea=+(($("su_ea").querySelector(".on")||{}).dataset||{}).ea||5,due=iv?addD(iv,266-ea):l?addD(l,280+(+$("st_c").dataset.v-28)):d;if(!due){el.textContent="";return}const g=diffD(addD(due,-280),today());el.textContent=g>=0?`Du är i vecka ${Math.floor(g/7)}+${g%7} · BF ${fmtD(due,{day:"numeric",month:"long",year:"numeric"})}${iv?" (IVF)":l&&!d?" – uppskattat från mensen, justerat för cykellängd":""}`:""}
 document.addEventListener("change",e=>{if(["su_lmp","su_due","su_ivf"].includes(e.target.id))wkHint()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ea]");if(b){b.parentNode.querySelectorAll("[data-ea]").forEach(x=>x.classList.toggle("on",x===b));wkHint()}if(e.target.closest("[data-st]")&&$("su_wk"))setTimeout(wkHint,0)});
@@ -1581,8 +1617,8 @@ const TOOLGRP={preg:[["mf","Rörelser",["Känn efter rörelserna","Mina stunder"
   ttc:[["ch","Fertila dagar",["Chans att bli gravid","Tips när du försöker"]],["temp","Temperatur",["Morgontemperatur"]],["test","Tester",["Tester"]]],
   cycle:[["ch","Fertila dagar",["Chans att bli gravid","Tips när du försöker"]],["temp","Temperatur",["Morgontemperatur"]],["test","Tester",["Tester"]]]};
 function toolTabs(){const G=TOOLGRP[D.cfg.mode];if(!G)return;const sec=$("g"),cur=VSEG[D.cfg.mode]||G[0][0];let last=G[0][0];
-  [...sec.children].forEach(el=>{const h=(el.querySelector(".head")||{}).textContent||"";const g=G.find(x=>x[2].some(t=>h.startsWith(t)));if(g)last=g[0];el.dataset.vs=g?g[0]:last;el.classList.toggle("hide",el.dataset.vs!==cur)});
-  sec.insertAdjacentHTML("afterbegin",`<div class="tabs">${G.map(([k,n])=>`<button class="${k===cur?"on":""}" data-vseg="${k}">${n}</button>`).join("")}</div>`)}
+  [...sec.children].forEach(el=>{if(el.classList.contains("keep"))return;const h=(el.querySelector(".head")||{}).textContent||"";const g=G.find(x=>x[2].some(t=>h.startsWith(t)));if(g)last=g[0];el.dataset.vs=g?g[0]:last;el.classList.toggle("hide",el.dataset.vs!==cur)});
+  const k=sec.querySelector(":scope>.keep");(k?k:sec).insertAdjacentHTML(k?"afterend":"afterbegin",`<div class="tabs">${G.map(([k,n])=>`<button class="${k===cur?"on":""}" data-vseg="${k}">${n}</button>`).join("")}</div>`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-vseg]");if(b){VSEG[D.cfg.mode]=b.dataset.vseg;renderG();scrollTo({top:0})}});
 /* The + button: everything you can log, for the mode you are in, in one sheet. */
 function sheetQuick(){const m=D.cfg.mode,T=today(),btn=(attr,em,n)=>`<button class="qb" ${attr}><span class="em">${em}</span>${esc(n)}</button>`;
@@ -1593,6 +1629,24 @@ function sheetQuick(){const m=D.cfg.mode,T=today(),btn=(attr,em,n)=>`<button cla
   <div class="mact"><button class="btn out" data-sheet="logpast">I efterhand</button><button class="btn out" data-sheet="scheds">Scheman</button></div>`}
 document.addEventListener("click",e=>{if(!$("sh").contains(e.target)||SHK!=="quick")return;const q=e.target.closest("[data-qt]");if(q){closeSheet();VSEG.preg=q.dataset.qt;go("g");return}
   if(e.target.closest("[data-la],[data-log],[data-act='perStart']"))closeSheet()},true);
+/* The top of the tools tab: your own details for the mode, editable in place.
+   Babies: each one keeps its own log (feeds, diapers, sleep, growth); switching swaps them in. */
+const BKEYS=["feeds","diapers","sleeps","growth","other","run"];
+function babyList(){const C=D.cfg;if(!C.babies)C.babies=[];if(!C.babies.length&&(C.bname||C.bbirth)){C.babies=[{id:uid(),name:C.bname,birth:C.bbirth}];C.bid=C.babies[0].id}if(C.babies.length&&!C.babies.some(b=>b.id===C.bid))C.bid=C.babies[0].id;return C.babies}
+function syncBaby(){const b=babyList().find(x=>x.id===D.cfg.bid);if(b){b.name=D.cfg.bname;b.birth=D.cfg.bbirth}else if(D.cfg.bname||D.cfg.bbirth)babyList()}
+function switchBaby(id){const C=D.cfg;babyList();if(id===C.bid)return;D.baby.kids=D.baby.kids||{};const cur={};BKEYS.forEach(k=>cur[k]=D.baby[k]);if(C.bid)D.baby.kids[C.bid]=cur;const nx=D.baby.kids[id]||{};BKEYS.forEach(k=>D.baby[k]=nx[k]||(k==="run"?null:[]));delete D.baby.kids[id];
+  C.bid=id;const b=C.babies.find(x=>x.id===id);C.bname=b?b.name:"";C.bbirth=b?b.birth:"";persist("baby");persist("cfg");render()}
+function addBaby(name,birth){babyList();const id=uid();D.cfg.babies.push({id,name,birth});if(!D.cfg.bid){D.cfg.bid=id;D.cfg.bname=name;D.cfg.bbirth=birth;persist("cfg");render()}else switchBaby(id);toast((name||"Bebisen")+" är tillagd · Loggar hålls isär per bebis","baby")}
+function ageTxt(b){if(!b)return"";const d=diffD(b,today());if(d<0)return"inte född än";if(d<14)return d+(d===1?" dag":" dagar");if(d<84)return Math.floor(d/7)+" veckor";const bd=dOf(b),t=new Date();let m=(t.getFullYear()-bd.getFullYear())*12+t.getMonth()-bd.getMonth();if(t.getDate()<bd.getDate())m--;return m<24?m+" mån":Math.floor(m/12)+" år"}
+function profCard(){const m=D.cfg.mode,edit=`<button class="btn soft" data-sheet="setup" style="min-height:40px;padding:6px 14px;font-size:14px">Ändra</button>`;
+  if(m==="baby"){const L=babyList(),a=L.find(b=>b.id===D.cfg.bid);
+    if(!L.length)return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg("baby")}</div><div><b>Lägg till din bebis</b><small>Namn och födelsedag, så räknas åldern och råden ut</small></div></div><button class="btn w" data-act="newBaby">Lägg till bebis</button></div>`;
+    return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg("baby")}</div><div><b>${esc(a.name||"Bebisen")}</b><small>${esc(ageTxt(a.birth))} · född ${a.birth?fmtD(a.birth,{day:"numeric",month:"long",year:"numeric"}):"–"}</small></div>${edit}</div>
+    <div class="kids">${L.map(b=>`<button class="kid ${b.id===D.cfg.bid?"on":""}" data-kid="${b.id}"><span class="av">${modeImg("baby")}</span><span>${esc(b.name||"Bebis")}<small>${esc(ageTxt(b.birth))}</small></span></button>`).join("")}<button class="kid add" data-act="newBaby"><span class="av">+</span>Lägg till</button></div></div>`}
+  if(m==="preg"){const P=pregInfo();return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg("preg")}</div><div><b>${P?"Vecka "+P.w+"+"+P.d:"Ange BF"}</b><small>${P?"BF "+fmtD(P.due,{day:"numeric",month:"long",year:"numeric"}):"Beräknat förlossningsdatum saknas"}</small></div>${edit}</div></div>`}
+  return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg(m)}</div><div><b>Din cykel</b><small>${ST?ST.cyc:D.cfg.cyc} dagar · mens ${ST?ST.per:D.cfg.per} dagar${ST&&ST.n>=3?" · från dina loggar":" · din uppgift"}</small></div>${edit}</div></div>`}
+document.addEventListener("click",e=>{const k=e.target.closest("[data-kid]");if(k){switchBaby(k.dataset.kid);const b=D.cfg.babies.find(x=>x.id===k.dataset.kid);toast("Visar "+(b&&b.name||"bebisen"),"baby")}});
+Object.assign(ACT,{newBaby(){if(D.cfg.mode!=="baby")setMode("baby");openSheetKind("setup","new")},async rmBaby(){const C=D.cfg,id=C.bid,b=C.babies.find(x=>x.id===id);if(!await ask("Ta bort "+(b&&b.name||"bebisen")+"?","All loggning för den här bebisen raderas.","Ta bort"))return;const next=C.babies.find(x=>x.id!==id);C.babies=C.babies.filter(x=>x.id!==id);const nx=(D.baby.kids||{})[next.id]||{};BKEYS.forEach(k2=>D.baby[k2]=nx[k2]||(k2==="run"?null:[]));if(D.baby.kids)delete D.baby.kids[next.id];C.bid=next.id;C.bname=next.name;C.bbirth=next.birth;persist("baby");persist("cfg");closeSheet();render();toast("Borttagen","del")}});
 /* Drawer */
 const openDrawer=()=>{$("drawer").classList.add("on");$("scrim").classList.add("on")},closeDrawer=()=>{$("drawer").classList.remove("on");$("scrim").classList.remove("on")};
 $("menu").onclick=()=>SUBV[TAB]?go(PREV):openDrawer();$("scrim").onclick=closeDrawer;

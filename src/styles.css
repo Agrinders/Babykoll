@@ -421,3 +421,27 @@ nav button:active{transform:scale(.92)}
 .rp{background:var(--pen);opacity:.18}
 .btn .rp,#fab .rp,.chip.on .rp{background:#fff;opacity:.3}
 @media (prefers-reduced-motion:reduce){#bg i{animation:none}}
+/* Round quick actions: each action has its own soft colour */
+.ra span{width:62px;height:62px;background:color-mix(in srgb,var(--c) 13%,var(--paper));color:var(--c);box-shadow:0 6px 16px color-mix(in srgb,var(--c) 18%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--c) 14%,transparent)}
+.ra .rai{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ra .rai .f{fill:currentColor;stroke:none;opacity:.22}
+.ra .hi span{background:var(--c);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 40%,transparent)}
+.ra .hi .rai .f{fill:#fff;opacity:.28}
+.hero.pg .ra span{background:rgba(255,255,255,.85)}.hero.pg .ra .hi span{background:var(--c)}
+/* Story cards: white frame, a small dot marks the ones you haven't opened */
+.scard{border-color:rgba(255,255,255,.95);box-shadow:0 4px 16px rgba(90,30,70,.1);position:relative}
+.scard.seen{border-color:rgba(255,255,255,.95)}
+.scard:not(.seen)::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.08)}
+:root[data-theme="dark"] .scard{border-color:rgba(255,255,255,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scard{border-color:rgba(255,255,255,.16)}}
+/* Profile card at the top of the tools tab */
+.prof{display:flex;flex-direction:column;gap:12px}
+.kids{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.kids::-webkit-scrollbar{display:none}
+.kid{flex:none;display:flex;align-items:center;gap:10px;border:1.5px solid var(--rule);background:var(--paper);border-radius:var(--r-lg);padding:8px 14px 8px 8px;min-height:56px;font-weight:700}
+.kid .av{width:40px;height:40px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--pen) 12%,var(--paper));display:grid;place-items:center;font-size:20px}
+.kid small{display:block;font-weight:500;color:var(--soft);font-size:12.5px}
+.kid.on{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 8%,var(--paper))}
+.kid.add{border-style:dashed;color:var(--pen)}
+.kid.add .av{background:color-mix(in srgb,var(--pen) 14%,transparent);font-size:24px;font-weight:600}
+.pinfo{display:flex;align-items:center;gap:14px}.pinfo .av{width:64px;height:64px;border-radius:var(--r-lg);overflow:hidden;flex:none;background:color-mix(in srgb,var(--pen) 12%,var(--paper))}
+.pinfo b{display:block;font-size:20px;letter-spacing:-.02em}.pinfo small{display:block;color:var(--soft)}.pinfo>div{flex:1;min-width:0}

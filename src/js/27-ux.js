@@ -3,8 +3,8 @@ const TOOLGRP={preg:[["mf","Rörelser",["Känn efter rörelserna","Mina stunder"
   ttc:[["ch","Fertila dagar",["Chans att bli gravid","Tips när du försöker"]],["temp","Temperatur",["Morgontemperatur"]],["test","Tester",["Tester"]]],
   cycle:[["ch","Fertila dagar",["Chans att bli gravid","Tips när du försöker"]],["temp","Temperatur",["Morgontemperatur"]],["test","Tester",["Tester"]]]};
 function toolTabs(){const G=TOOLGRP[D.cfg.mode];if(!G)return;const sec=$("g"),cur=VSEG[D.cfg.mode]||G[0][0];let last=G[0][0];
-  [...sec.children].forEach(el=>{const h=(el.querySelector(".head")||{}).textContent||"";const g=G.find(x=>x[2].some(t=>h.startsWith(t)));if(g)last=g[0];el.dataset.vs=g?g[0]:last;el.classList.toggle("hide",el.dataset.vs!==cur)});
-  sec.insertAdjacentHTML("afterbegin",`<div class="tabs">${G.map(([k,n])=>`<button class="${k===cur?"on":""}" data-vseg="${k}">${n}</button>`).join("")}</div>`)}
+  [...sec.children].forEach(el=>{if(el.classList.contains("keep"))return;const h=(el.querySelector(".head")||{}).textContent||"";const g=G.find(x=>x[2].some(t=>h.startsWith(t)));if(g)last=g[0];el.dataset.vs=g?g[0]:last;el.classList.toggle("hide",el.dataset.vs!==cur)});
+  const k=sec.querySelector(":scope>.keep");(k?k:sec).insertAdjacentHTML(k?"afterend":"afterbegin",`<div class="tabs">${G.map(([k,n])=>`<button class="${k===cur?"on":""}" data-vseg="${k}">${n}</button>`).join("")}</div>`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-vseg]");if(b){VSEG[D.cfg.mode]=b.dataset.vseg;renderG();scrollTo({top:0})}});
 /* The + button: everything you can log, for the mode you are in, in one sheet. */
 function sheetQuick(){const m=D.cfg.mode,T=today(),btn=(attr,em,n)=>`<button class="qb" ${attr}><span class="em">${em}</span>${esc(n)}</button>`;
