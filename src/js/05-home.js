@@ -1,6 +1,6 @@
 const MODES={cycle:["Följ cykeln","🌸","Mens, symtom och prognoser"],ttc:["Bli gravid","✨","Ägglossning och fertila dagar"],preg:["Gravid","🤰","Vecka för vecka fram till BF"],baby:["Bebis","👶","Mat, blöjor och sömn"]};
 const GTAB={cycle:"Fertilitet",ttc:"Bli gravid",preg:"Graviditet",baby:"Bebis"};
-const TITLES={h:"Idag",l:"Logg",k:"Kalender",a:"Insikter",f:"Hälsoassistent",i:"Insikter",c:"Tillsammans",p:"Tillsammans"};
+const TITLES={h:"Idag",l:"Logg",k:"Kalender",a:"Insikter",f:"Hälsoassistent",i:"Insikter",c:"Gemenskap",p:"Gemenskap"};
 const NAVOF={a:"i",p:"c"},SEGS={i:[["i","Utforska"],["a","Mina trender"]],c:[["c","Chattar"],["p","Partner"]]},SUBV={k:1,f:1},HASH={h:"idag",l:"logg",k:"kalender",a:"trender",f:"assistent",g:"verktyg",i:"insikter",c:"chattar",p:"partner"};
 let TAB="h";
 /* Pages: the bottom menu holds the main ones; calendar, trends and the assistant open on top with a back arrow. The page is kept in the address (#idag …) so the phone's back button steps back. */
