@@ -35,8 +35,8 @@ const ACT={
 function wipeAll(keepLook){const c=D.cfg,def=defaults();D=def;if(keepLook){["theme","sound","click","toasts"].forEach(k=>D.cfg[k]=c[k]);D.cfg.started=false}KEYS.forEach(persist);closeSheet();CM=null;SEL=null;render();go("h");welcome()}
 const hashPin=s=>{let h=5381;for(const ch of "bk:"+s)h=(h*33^ch.charCodeAt(0))>>>0;return h.toString(36)};
 document.addEventListener("click",e=>{
-  const a=e.target.closest("[data-act]");if(a&&ACT[a.dataset.act]){ACT[a.dataset.act]();return}
-  const s=e.target.closest("[data-sheet]");if(s){openSheetKind(s.dataset.sheet);return}
+  const a=e.target.closest("[data-act]");if(a&&ACT[a.dataset.act]){ACT[a.dataset.act](a.dataset.arg,a);return}
+  const s=e.target.closest("[data-sheet]");if(s){openSheetKind(s.dataset.sheet,s.dataset.arg);return}
   const g=e.target.closest("[data-go]");if(g){closeDrawer();go(g.dataset.go);return}
   const ar=e.target.closest("[data-art]");if(ar){openSheetKind("art",ar.dataset.art);return}
   const md=e.target.closest("[data-mode]");if(md){closeSheet();if(md.dataset.mode!==D.cfg.mode){const L=ST.last;setMode(md.dataset.mode,md.dataset.mode==="preg"&&!D.cfg.due&&L&&diffD(L.s,today())<300?addD(L.s,280):null)}return}
