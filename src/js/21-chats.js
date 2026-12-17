@@ -15,7 +15,8 @@ const roomN=k=>(ROOMS.find(r=>r[0]===k)||ROOMS[0]);
 function postCard(p,demo){const mine=p.uid===UID,liked=myChat().likes.includes(p.id),own=USER&&USER.isOwner&&USER.isOwner();
   return`<div class="post"><div class="ph"><span class="av">${esc((p.alias||"?")[0])}</span><b>${esc(p.alias)}${mine?" (du)":""}</b><small>${demo?"Exempel":ago(p.t)} · ${roomN(p.room)[2]} ${esc(roomN(p.room)[1])}</small></div><p>${esc(p.text)}</p>
   <div class="pa"><button class="${liked?"on":""}" ${demo?"disabled":`data-like="${esc(p.id)}"`} aria-label="Gilla">♥ ${p.likes||0}</button><button ${demo?"disabled":`data-sheet="thread" data-arg="${esc(p.id)}"`}>💬 ${(p.reps||[]).length||p.nrep||0}</button><span style="flex:1"></span>${demo?"":mine||own?xb("post",p.uid+"|"+p.id):`<button data-hide="${esc(p.id)}" class="lnk" style="padding:4px;color:var(--soft);font-size:13px">Dölj</button>`}</div></div>`}
-function renderChats(){const me=myChat(),live=!!CHCOL&&!CHERR,P=live?allPosts().filter(p=>CROOM==="alla"||p.room===CROOM):[];
+function renderChats(){try{return renderChats_()}finally{segTop("c")}}
+function renderChats_(){const me=myChat(),live=!!CHCOL&&!CHERR,P=live?allPosts().filter(p=>CROOM==="alla"||p.room===CROOM):[];
   if(live){const top=P.reduce((m,p)=>Math.max(m,p.uid!==UID?p.t||0:0),0);if(top)lsSet("babiskoll.chseen",Math.max(top,lsGet("babiskoll.chseen",0)));chatDot()}
   const demo=SAMPLE_POSTS.filter(x=>CROOM==="alla"||x[0]===CROOM).map(([room,text,likes,nrep],i)=>({id:"x"+i,room,text,likes,nrep,alias:ALIAS_A[i+2]+" "+ALIAS_B[i+3],t:0}));
   $("c").innerHTML=`<div class="sheet pintro" style="background:linear-gradient(150deg,color-mix(in srgb,var(--lav) 22%,var(--paper)),var(--glass))"><b class="head">Prata anonymt</b><p class="note" style="margin:0">Ställ frågor du inte vill ställa någon annanstans. Andra ser bara ditt påhittade namn: <b style="color:var(--ink)">${esc(me.alias)}</b>.</p><button class="lnk" data-act="realias">Byt namn</button></div>

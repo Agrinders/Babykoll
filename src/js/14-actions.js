@@ -38,9 +38,9 @@ const hashPin=s=>{let h=5381;for(const ch of "bk:"+s)h=(h*33^ch.charCodeAt(0))>>
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-act]");if(a&&ACT[a.dataset.act]){ACT[a.dataset.act](a.dataset.arg,a);return}
   const s=e.target.closest("[data-sheet]");if(s){openSheetKind(s.dataset.sheet,s.dataset.arg);return}
-  const g=e.target.closest("[data-go]");if(g){closeDrawer();go(g.dataset.go);return}
+  const g=e.target.closest("[data-go]");if(g){closeDrawer();closeSheet();let t=g.dataset.go;if(g.closest("nav")&&LASTSEG[t])t=LASTSEG[t];go(t);return}
   const ar=e.target.closest("[data-art]");if(ar){openSheetKind("art",ar.dataset.art);return}
-  const md=e.target.closest("[data-mode]");if(md){closeSheet();if(md.dataset.mode!==D.cfg.mode){const L=ST.last;setMode(md.dataset.mode,md.dataset.mode==="preg"&&!D.cfg.due&&L&&diffD(L.s,today())<300?addD(L.s,280):null)}return}
+  const md=e.target.closest("[data-mode]");if(md){closeSheet();closeDrawer();if(md.dataset.mode!==D.cfg.mode){const L=ST.last;setMode(md.dataset.mode,md.dataset.mode==="preg"&&!D.cfg.due&&L&&diffD(L.s,today())<300?addD(L.s,280):null)}return}
   const r=e.target.closest("[data-rem]");if(r){const k=r.dataset.rem;D.cfg.rem[k]=!D.cfg.rem[k];r.classList.toggle("on",D.cfg.rem[k]);persist("cfg");bellDot();return}
   const tg=e.target.closest("[data-tog]");if(tg){const k=tg.dataset.tog;D.cfg[k]=!D.cfg[k];tg.classList.toggle("on",D.cfg[k]);persist("cfg");if(k!=="toasts"||D.cfg.toasts)toast(D.cfg[k]?"På":"Av","ok");return}
   const th=e.target.closest("[data-thm]");if(th){D.cfg.theme=th.dataset.thm;persist("cfg");applyTheme();th.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===th));return}

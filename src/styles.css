@@ -265,3 +265,54 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 16
 .runc{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--lav) 16%,var(--glass))}.runc .em{font-size:32px}.runc span:nth-child(2){flex:1}.runc b{display:block}.runc small{font:600 22px var(--hand)}
 .lent{cursor:pointer}@media (hover:hover){.lent:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
 .hdx .lrow{background:none;border:0;box-shadow:none;min-width:0}.hdx .lrow .em{flex:none}
+/* ——— UX rework: one accent per mode, calmer cards, clear grouping ——— */
+:root{--shadow:0 6px 22px rgba(90,30,70,.07)}
+:root[data-md="ttc"]{--pen:#0e8577;--b1:#a9e5dc;--b2:#cfe9ff}
+:root[data-md="preg"]{--pen:#c4562a;--b1:#ffd2b8;--b2:#ffe6c9}
+:root[data-md="baby"]{--pen:#6a4bc4;--b1:#d9ccff;--b2:#cfe6ff}
+:root[data-theme="dark"][data-md="ttc"]{--pen:#5fd6c8;--b1:#164a46;--b2:#17334a}
+:root[data-theme="dark"][data-md="preg"]{--pen:#ffab85;--b1:#4a2a22;--b2:#3d2a16}
+:root[data-theme="dark"][data-md="baby"]{--pen:#b8a4ff;--b1:#3a2c6b;--b2:#1d2f4a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-md="ttc"]{--pen:#5fd6c8;--b1:#164a46;--b2:#17334a}:root:not([data-theme="light"])[data-md="preg"]{--pen:#ffab85;--b1:#4a2a22;--b2:#3d2a16}:root:not([data-theme="light"])[data-md="baby"]{--pen:#b8a4ff;--b1:#3a2c6b;--b2:#1d2f4a}}
+#bg i{opacity:.55;transition:background .6s}
+main section{gap:14px}
+.sheet{border-radius:26px;box-shadow:var(--shadow)}
+.head{font-size:19px}
+/* Bottom menu: the active tab takes the mode colour */
+nav{border-radius:26px;padding:6px}
+nav button{border-radius:20px;font-size:11px;letter-spacing:0}
+nav button.on{background:color-mix(in srgb,var(--pen) 14%,transparent);color:var(--pen)}
+nav button.on svg{stroke-width:2.3}
+/* Floating log button */
+#fab{position:fixed;right:max(18px,calc(50% - 250px + 8px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:21;width:58px;height:58px;border-radius:20px;border:0;background:var(--pen);color:var(--onpen);display:grid;place-items:center;box-shadow:0 10px 26px color-mix(in srgb,var(--pen) 45%,transparent);transition:transform .15s}
+#fab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+#fab:active{transform:scale(.92)}
+body:has(.ov.on) #fab,body:has(#st:not([hidden])) #fab{opacity:0;pointer-events:none}
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+/* Segmented tabs at the top of grouped pages */
+.tabs{display:flex;gap:4px;padding:4px;border-radius:18px;background:var(--glass);border:1px solid var(--rule);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:12;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-height:42px;border:0;border-radius:14px;background:none;font-weight:800;font-size:14px;color:var(--soft);padding:0 14px;white-space:nowrap}
+.tabs button.on{background:var(--paper);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+section.anim>.tabs{animation:none}
+/* "Just nu och snart" */
+.nrow{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}.nrow:last-child{border:0}
+.nrow i{font-style:normal;width:38px;height:38px;flex:none;border-radius:13px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--rule);font-size:18px}
+.nrow b{display:block;font-weight:750}.nrow small{display:block;color:var(--soft);font-size:13.5px}
+.nrow.hot i{background:color-mix(in srgb,var(--pen) 14%,transparent);border-color:transparent}
+/* Menu */
+.dhead{display:flex;align-items:center;gap:12px;margin:0 8px 6px}.dhead .logo{width:48px;height:48px;font-size:26px;margin:0;border-radius:16px;background:color-mix(in srgb,var(--pen) 16%,var(--paper));box-shadow:none}.dhead h2{margin:0;font-size:24px}.dhead .sub{margin:0}
+.mseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 8px 8px}
+.mseg button{border:1px solid var(--rule);border-radius:14px;background:none;padding:9px 8px;font-weight:750;font-size:13.5px;display:flex;align-items:center;gap:7px;min-height:44px;text-align:left}
+.mseg button.on{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 10%,transparent);color:var(--pen)}
+.mseg span{font-size:18px}
+#drawer>button svg{color:var(--pen)}
+/* Buttons and chips follow the accent */
+.chip.on{background:var(--pen);border-color:var(--pen);color:var(--onpen)}
+.seg button.on{background:var(--pen);border-color:var(--pen);color:var(--onpen)}
+.sw.on{background:var(--pen)}
+.ra .hi span{background:var(--pen);color:var(--onpen)}
+.wk .td span{box-shadow:0 0 0 2px var(--pen)}
+/* Notifications sit just under the title bar, so the menu and calendar stay reachable */
+#toasts{top:calc(env(safe-area-inset-top,0px) + 74px)}
+.ic3{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ic3 span{width:60px;height:60px;font-size:30px;border-radius:20px}.ic3 button{font-size:12.5px;line-height:1.2}
