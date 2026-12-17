@@ -445,3 +445,6 @@ nav button:active{transform:scale(.92)}
 .kid.add .av{background:color-mix(in srgb,var(--pen) 14%,transparent);font-size:24px;font-weight:600}
 .pinfo{display:flex;align-items:center;gap:14px}.pinfo .av{width:64px;height:64px;border-radius:var(--r-lg);overflow:hidden;flex:none;background:color-mix(in srgb,var(--pen) 12%,var(--paper))}
 .pinfo b{display:block;font-size:20px;letter-spacing:-.02em}.pinfo small{display:block;color:var(--soft)}.pinfo>div{flex:1;min-width:0}
+/* Standalone app: hide what needs Claude */
+.solo nav [data-go=c],.solo #drawer [data-go=f],.solo [data-go=f],.solo [data-go=c],.solo [data-go=p]{display:none!important}
+.toast .tbtn{margin-left:auto;flex:none;align-self:center;min-height:36px;padding:6px 14px;border-radius:var(--r-sm);background:var(--pen);color:#fff;font:inherit;font-weight:700;font-size:14px;border:0}

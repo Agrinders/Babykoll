@@ -1,4 +1,4 @@
-const MODES={cycle:["Följ cykeln","🌸","Mens, symtom och prognoser"],ttc:["Bli gravid","✨","Ägglossning och fertila dagar"],preg:["Gravid","🤰","Vecka för vecka fram till BF"],baby:["Bebis","👶","Mat, blöjor och sömn"]};
+const MODES={cycle:["Cykeln","🌸","Mens, symtom och prognoser"],ttc:["Bli gravid","✨","Ägglossning och fertila dagar"],preg:["Gravid","🤰","Vecka för vecka fram till BF"],baby:["Bebis","👶","Mat, blöjor och sömn"]};
 const GTAB={cycle:"Fertilitet",ttc:"Bli gravid",preg:"Graviditet",baby:"Bebis"};
 const TITLES={h:"Idag",l:"Logg",k:"Kalender",a:"Insikter",f:"Hälsoassistent",i:"Insikter",c:"Gemenskap",p:"Gemenskap"};
 const NAVOF={a:"i",p:"c"},SEGS={i:[["i","Utforska"],["a","Mina trender"]],c:[["c","Chattar"],["p","Partner"]]},SUBV={k:1,f:1},HASH={h:"idag",l:"logg",k:"kalender",a:"trender",f:"assistent",g:"verktyg",i:"insikter",c:"chattar",p:"partner"};
@@ -9,7 +9,7 @@ function go(t,keep,fromHash){if(!HASH[t])t="h";if(SUBV[t]&&!SUBV[TAB]&&TAB!==t)P
   $("menu_i").innerHTML=SUBV[t]?'<path d="M15 5l-7 7 7 7"/>':'<path d="M4 7h16M4 12h16M4 17h10"/>';$("menu").setAttribute("aria-label",SUBV[t]?"Tillbaka":"Meny");$("calb").classList.toggle("on",t==="k");
   if(!fromHash){try{if(location.hash.slice(1)!==HASH[t])location.hash=HASH[t]}catch(e){}}
   try{sessionStorage.setItem("babiskoll.tab",t)}catch(e){}renderTab();if(!keep)scrollTo({top:0})}
-function render(){compute();applyTheme();document.documentElement.dataset.md=D.cfg.mode;$("dr_logo").innerHTML=modeImg(D.cfg.mode);$("dr_mode").innerHTML=Object.entries(MODES).map(([k,[n,em]])=>`<button class="${k===D.cfg.mode?"on":""}" data-mode="${k}"><span>${modeImg(k,"mi")}</span>${n}</button>`).join("");$("nav_g").textContent=GTAB[D.cfg.mode];if(TAB==="g")$("ttl").textContent=GTAB[D.cfg.mode];$("dr_sub").textContent=MODES[D.cfg.mode][1]+" "+MODES[D.cfg.mode][0]+" · "+MODES[D.cfg.mode][2];renderTab();bellDot();chatDot()}
+function render(){compute();applyTheme();document.documentElement.dataset.md=D.cfg.mode;$("dr_logo").innerHTML=modeImg(D.cfg.mode);$("dr_mode").innerHTML=Object.entries(MODES).map(([k,[n,em]])=>`<button class="${k===D.cfg.mode?"on":""}" data-mode="${k}"><span>${modeImg(k,"mi")}</span>${n}</button>`).join("");$("nav_g").textContent=GTAB[D.cfg.mode];if(TAB==="g")$("ttl").textContent=GTAB[D.cfg.mode];renderTab();bellDot();chatDot()}
 function renderTab(){const grp=NAVOF[TAB]||TAB;({h:renderHome,k:renderCal,a:renderAnalys,g:renderG,f:renderAsk,i:renderInsights,l:renderLogg,c:renderChats,p:renderPartner})[TAB]();segTop(TAB)}
 function segTop(id){const grp=NAVOF[id]||id,el=$(id);if(!SEGS[grp]||!el||el.querySelector(":scope>.tabs"))return;el.insertAdjacentHTML("afterbegin",`<div class="tabs">${SEGS[grp].map(([k,n])=>`<button class="${k===id?"on":""}" data-go="${k}">${n}</button>`).join("")}</div>`)}
 const ico=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;

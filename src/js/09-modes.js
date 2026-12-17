@@ -1,7 +1,7 @@
 const XI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const xb=(k,id)=>`<button class="x" data-del="${k}:${esc(id)}" aria-label="Ta bort">${XI}</button>`;
 function setMode(m,due){D.cfg.mode=m;if(due!=null&&m==="preg"&&due)D.cfg.due=due;if(due&&m==="baby")D.cfg.bbirth=due;persist("cfg");render();go("h");
-  toast({cycle:"Läge: Följ cykeln",ttc:"Läge: Bli gravid · Fokus på ägglossning och fertila dagar",preg:"Läge: Gravid · Vecka för vecka",baby:"Läge: Bebis · Logga mat, blöjor och sömn"}[m],m==="baby"?"baby":m==="preg"?"baby":"fer");
+  toast({cycle:"Läge: Cykeln",ttc:"Läge: Bli gravid · Fokus på ägglossning och fertila dagar",preg:"Läge: Gravid · Vecka för vecka",baby:"Läge: Bebis · Logga mat, blöjor och sömn"}[m],m==="baby"?"baby":m==="preg"?"baby":"fer");
   if((m==="preg"&&!D.cfg.due)||(m==="baby"&&!D.cfg.bbirth))setTimeout(()=>openSheetKind("setup"),300)}
 /* Fertility / trying to conceive */
 function renderTTC(){const T=today();let strip="";if(CUR){for(let i=0;i<14;i++){const d=addD(T,i),c=chance(d),m=MAP[d]||{};strip+=`<button data-cd2="${d}" aria-label="${fmtDL(d)}: ${m.p||m.pp?"mens":CH[c].toLowerCase()+" chans"}"><div class="bx"><span style="height:${18+c*24}px;background:${m.p||m.pp?"var(--per)":c===2?"var(--fer)":c===1?"var(--ferS)":"var(--rule)"};${m.pp?"opacity:.45":""}"></span></div><small>${i?WDS[(dOf(d).getDay()+6)%7].slice(0,2):"Nu"}</small><b>${dOf(d).getDate()}</b></button>`}}

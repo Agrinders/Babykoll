@@ -43,6 +43,7 @@ async function push(k){if(!col)return;if(busy[k]){clearTimeout(pend[k]);pend[k]=
 const day=(iso,make)=>{let v=D.days.d[iso];if(!v&&make)v=D.days.d[iso]={};return v||{}};
 function cleanDay(iso){const v=D.days.d[iso];if(!v)return;Object.keys(v).forEach(k=>{const x=v[k];if(x===""||x==null||x===0&&k!=="flow"||Array.isArray(x)&&!x.length||x===false)delete v[k]});if(v.flow===0)delete v.flow;if(!Object.keys(v).length)delete D.days.d[iso]}
 /* Premium state shared by several files (declared here because start-up uses them). */
+const SOLO=!(typeof claude!=="undefined"&&claude&&typeof claude.use==="function"),INAPP=/BabiskollApp/.test(navigator.userAgent);
 let ANON=lsGet("babiskoll.anon",false),UID=null,DB=null,USER=null,TTS=undefined,DL=undefined;
 let CHCOL=null,MYCH=null,CHERR=0,THR=null,PCOL=null,PUNSUB=null,PERR="",GOALS=[];
 let SETUPNEW=false,LASTSEG={i:"i",c:"c"},VSEG={},LDAY=null,SED=null,LPK="feedL",REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";

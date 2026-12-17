@@ -1,0 +1,46 @@
+plugins { id "com.android.application" }
+
+def vc = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+def ks = System.getenv("KEYSTORE_FILE")
+
+android {
+    namespace "io.github.agrinders.babiskoll"
+    compileSdk 35
+    defaultConfig {
+        // Own package ID, so it never replaces Kronkoll or the other apps on the phone.
+        applicationId "io.github.agrinders.babiskoll"
+        minSdk 24
+        targetSdk 34
+        versionCode vc
+        versionName "1.0." + vc
+    }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS") ?: "babiskoll"
+                keyPassword System.getenv("KEY_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    sourceSets { main { assets.srcDirs = ["build/webassets"] } }
+    lint { checkReleaseBuilds false; abortOnError false }
+    buildFeatures { buildConfig false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+// The web app is copied in at build time, so it works offline from the first start.
+tasks.register("copyWeb", Copy) {
+    from("../..") { include "index.html", "manifest.webmanifest", "version.json", "assets/**" }
+    into "build/webassets/web"
+}
+preBuild.dependsOn copyWeb
+
+dependencies { implementation "androidx.webkit:webkit:1.12.1" }

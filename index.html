@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bäbiskoll</title>
 <meta name="theme-color" content="#fbf0f2">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>@font-face{font-family:"Montserrat";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/montserrat-regular.woff2) format("woff2")}@font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/montserrat-medium.woff2) format("woff2")}@font-face{font-family:"Montserrat";font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/montserrat-semibold.woff2) format("woff2")}@font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/montserrat-bold.woff2) format("woff2")}@font-face{font-family:"Montserrat";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/montserrat-extrabold.woff2) format("woff2")}</style>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/identity/favicon.png"><link rel="apple-touch-icon" href="assets/identity/icon-192.png"><link rel="artifact-thumbnail" href="assets/identity/thumb.jpg">
 <style>
 :root{--desk:#fbf0f2;--paper:#ffffff;--glass:rgba(255,255,255,.76);--glass2:rgba(255,255,255,.6);--rule:rgba(60,24,52,.11);--ink:#2c1730;--soft:#7a6277;--pen:#b8326a;--per:#ee4d7a;--perS:#fbd3df;--fer:#1f9e92;--ferS:#cdeee9;--ovu:#127a70;--lav:#8a6fd6;--good:#1d7a52;--warn:#8a5a0c;--bad:#b4303e;--dk:0;--hand:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;--ui:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;--r-xl:26px;--r-lg:20px;--r-md:14px;--r-sm:10px;--pad:20px;--shadow:0 12px 34px rgba(90,30,70,.10);--b1:#ffb3c8;--b2:#a9e5dc;--b3:#d6c8ff;--onpen:#fff}
@@ -455,6 +455,9 @@ nav button:active{transform:scale(.92)}
 .kid.add .av{background:color-mix(in srgb,var(--pen) 14%,transparent);font-size:24px;font-weight:600}
 .pinfo{display:flex;align-items:center;gap:14px}.pinfo .av{width:64px;height:64px;border-radius:var(--r-lg);overflow:hidden;flex:none;background:color-mix(in srgb,var(--pen) 12%,var(--paper))}
 .pinfo b{display:block;font-size:20px;letter-spacing:-.02em}.pinfo small{display:block;color:var(--soft)}.pinfo>div{flex:1;min-width:0}
+/* Standalone app: hide what needs Claude */
+.solo nav [data-go=c],.solo #drawer [data-go=f],.solo [data-go=f],.solo [data-go=c],.solo [data-go=p]{display:none!important}
+.toast .tbtn{margin-left:auto;flex:none;align-self:center;min-height:36px;padding:6px 14px;border-radius:var(--r-sm);background:var(--pen);color:#fff;font:inherit;font-weight:700;font-size:14px;border:0}
 </style>
 </head>
 <body>
@@ -462,7 +465,7 @@ nav button:active{transform:scale(.92)}
 <div id="toasts" aria-live="polite"></div><div id="scrim"></div>
 <div id="lock" hidden><div class="logo lg"><img src="assets/identity/logo-mark.webp" alt="" class="ai" data-fb="🌸"></div><b style="font:600 22px var(--hand)">Ange din PIN-kod</b><div class="dots" id="lk_d"><i></i><i></i><i></i><i></i></div><div class="pad" id="lk_p"></div><button class="lnk" id="lk_f">Glömt koden?</button></div>
 <aside id="drawer" aria-label="Meny">
-<div class="dhead"><div class="logo" id="dr_logo">🌸</div><div><h2>Bäbiskoll</h2><p class="sub" id="dr_sub"></p></div></div>
+<div class="dhead"><div class="logo" id="dr_logo">🌸</div><div><h2>Bäbiskoll</h2></div></div>
 <div class="sideh">Jag följer</div><div class="mseg" id="dr_mode"></div>
 
 <div class="sideh">Verktyg</div>
@@ -501,6 +504,7 @@ nav button:active{transform:scale(.92)}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
+const BUILD="4e20e61dd9";
 "use strict";
 /* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
 const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
@@ -567,6 +571,7 @@ async function push(k){if(!col)return;if(busy[k]){clearTimeout(pend[k]);pend[k]=
 const day=(iso,make)=>{let v=D.days.d[iso];if(!v&&make)v=D.days.d[iso]={};return v||{}};
 function cleanDay(iso){const v=D.days.d[iso];if(!v)return;Object.keys(v).forEach(k=>{const x=v[k];if(x===""||x==null||x===0&&k!=="flow"||Array.isArray(x)&&!x.length||x===false)delete v[k]});if(v.flow===0)delete v.flow;if(!Object.keys(v).length)delete D.days.d[iso]}
 /* Premium state shared by several files (declared here because start-up uses them). */
+const SOLO=!(typeof claude!=="undefined"&&claude&&typeof claude.use==="function"),INAPP=/BabiskollApp/.test(navigator.userAgent);
 let ANON=lsGet("babiskoll.anon",false),UID=null,DB=null,USER=null,TTS=undefined,DL=undefined;
 let CHCOL=null,MYCH=null,CHERR=0,THR=null,PCOL=null,PUNSUB=null,PERR="",GOALS=[];
 let SETUPNEW=false,LASTSEG={i:"i",c:"c"},VSEG={},LDAY=null,SED=null,LPK="feedL",REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";
@@ -711,7 +716,7 @@ const ART=[
 {id:"vark2",c:"c4",em:"⏱️",m:"preg",t:"Värkar – när ska jag ringa?",src:"1177; Karolinska Universitetssjukhuset",b:[["Ring först","Ring alltid förlossningen innan du åker in. De frågar om värkarna, vattnet och rörelserna."],["Täta värkar","Regelbundna värkar, ofta 2–5 på tio minuter, är ett vanligt tecken på att det är dags att ringa. Barnmorskan hjälper dig bedöma."],["Ring direkt","Från vecka 22: vid blödning, om vattnet går (särskilt om det är grönt eller brunt), om rörelserna minskar, vid kraftig ihållande smärta i magen, feber eller huvudvärk som inte går över efter två tabletter paracetamol."]]},
 {id:"amning",c:"c3",em:"🍼",m:"baby",t:"De första veckorna",src:"1177; Svenska barnläkarföreningens tillväxtmanual 2026; Flaherman m.fl. 2015",b:[["Mat efter behov","Låt bebisen suga så ofta och så länge hen vill. Många nyfödda äter 8–12 gånger per dygn, men det är ett vanligt spann – inte en regel. En sömnig nyfödd kan behöva väckas."],["Blöjor","Bebisen ska ha kissat inom två dygn. Efter första veckan är minst sex blöta blöjor per dygn ett tecken på att hen får i sig tillräckligt. Bajset går från svart till gult under första veckan."],["Vikten","Det är normalt att gå ner lite de första dagarna, mest runt dag 3. Kontakta BVC eller eftervården om bebisen gått ner 10 % eller mer, eller inte är tillbaka på födelsevikten vid 10–14 dagar."],["Hjälp finns","BVC och amningshjälpen svarar på frågor om amning och flaskmatning."]]},
 {id:"somn",c:"c5",em:"😴",m:"baby",t:"Säker sömn",src:"1177 (uppdaterad 2026); Socialstyrelsen",b:[["På rygg","Lägg bebisen på rygg i egen säng med fast madrass, gärna i ditt rum."],["Inget löst","Inga kuddar, gosedjur eller lösa filtar i sängen. Undvik att bebisen blir för varm."],["Samsovning","Risken är högre om bebisen sover i din säng de första tre månaderna, och mycket högre efter alkohol eller lugnande medel."],["Napp och amning","Napp när bebisen somnar kan minska risken. Amning minskar också risken."],["Nikotinfritt","Undvik all nikotin runt bebisen – även snus och nikotinersättning."]]}];
-const MODES={cycle:["Följ cykeln","🌸","Mens, symtom och prognoser"],ttc:["Bli gravid","✨","Ägglossning och fertila dagar"],preg:["Gravid","🤰","Vecka för vecka fram till BF"],baby:["Bebis","👶","Mat, blöjor och sömn"]};
+const MODES={cycle:["Cykeln","🌸","Mens, symtom och prognoser"],ttc:["Bli gravid","✨","Ägglossning och fertila dagar"],preg:["Gravid","🤰","Vecka för vecka fram till BF"],baby:["Bebis","👶","Mat, blöjor och sömn"]};
 const GTAB={cycle:"Fertilitet",ttc:"Bli gravid",preg:"Graviditet",baby:"Bebis"};
 const TITLES={h:"Idag",l:"Logg",k:"Kalender",a:"Insikter",f:"Hälsoassistent",i:"Insikter",c:"Gemenskap",p:"Gemenskap"};
 const NAVOF={a:"i",p:"c"},SEGS={i:[["i","Utforska"],["a","Mina trender"]],c:[["c","Chattar"],["p","Partner"]]},SUBV={k:1,f:1},HASH={h:"idag",l:"logg",k:"kalender",a:"trender",f:"assistent",g:"verktyg",i:"insikter",c:"chattar",p:"partner"};
@@ -722,7 +727,7 @@ function go(t,keep,fromHash){if(!HASH[t])t="h";if(SUBV[t]&&!SUBV[TAB]&&TAB!==t)P
   $("menu_i").innerHTML=SUBV[t]?'<path d="M15 5l-7 7 7 7"/>':'<path d="M4 7h16M4 12h16M4 17h10"/>';$("menu").setAttribute("aria-label",SUBV[t]?"Tillbaka":"Meny");$("calb").classList.toggle("on",t==="k");
   if(!fromHash){try{if(location.hash.slice(1)!==HASH[t])location.hash=HASH[t]}catch(e){}}
   try{sessionStorage.setItem("babiskoll.tab",t)}catch(e){}renderTab();if(!keep)scrollTo({top:0})}
-function render(){compute();applyTheme();document.documentElement.dataset.md=D.cfg.mode;$("dr_logo").innerHTML=modeImg(D.cfg.mode);$("dr_mode").innerHTML=Object.entries(MODES).map(([k,[n,em]])=>`<button class="${k===D.cfg.mode?"on":""}" data-mode="${k}"><span>${modeImg(k,"mi")}</span>${n}</button>`).join("");$("nav_g").textContent=GTAB[D.cfg.mode];if(TAB==="g")$("ttl").textContent=GTAB[D.cfg.mode];$("dr_sub").textContent=MODES[D.cfg.mode][1]+" "+MODES[D.cfg.mode][0]+" · "+MODES[D.cfg.mode][2];renderTab();bellDot();chatDot()}
+function render(){compute();applyTheme();document.documentElement.dataset.md=D.cfg.mode;$("dr_logo").innerHTML=modeImg(D.cfg.mode);$("dr_mode").innerHTML=Object.entries(MODES).map(([k,[n,em]])=>`<button class="${k===D.cfg.mode?"on":""}" data-mode="${k}"><span>${modeImg(k,"mi")}</span>${n}</button>`).join("");$("nav_g").textContent=GTAB[D.cfg.mode];if(TAB==="g")$("ttl").textContent=GTAB[D.cfg.mode];renderTab();bellDot();chatDot()}
 function renderTab(){const grp=NAVOF[TAB]||TAB;({h:renderHome,k:renderCal,a:renderAnalys,g:renderG,f:renderAsk,i:renderInsights,l:renderLogg,c:renderChats,p:renderPartner})[TAB]();segTop(TAB)}
 function segTop(id){const grp=NAVOF[id]||id,el=$(id);if(!SEGS[grp]||!el||el.querySelector(":scope>.tabs"))return;el.insertAdjacentHTML("afterbegin",`<div class="tabs">${SEGS[grp].map(([k,n])=>`<button class="${k===id?"on":""}" data-go="${k}">${n}</button>`).join("")}</div>`)}
 const ico=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -876,7 +881,7 @@ function renderAnalys(){const m=D.cfg.mode;let h="";
 const XI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const xb=(k,id)=>`<button class="x" data-del="${k}:${esc(id)}" aria-label="Ta bort">${XI}</button>`;
 function setMode(m,due){D.cfg.mode=m;if(due!=null&&m==="preg"&&due)D.cfg.due=due;if(due&&m==="baby")D.cfg.bbirth=due;persist("cfg");render();go("h");
-  toast({cycle:"Läge: Följ cykeln",ttc:"Läge: Bli gravid · Fokus på ägglossning och fertila dagar",preg:"Läge: Gravid · Vecka för vecka",baby:"Läge: Bebis · Logga mat, blöjor och sömn"}[m],m==="baby"?"baby":m==="preg"?"baby":"fer");
+  toast({cycle:"Läge: Cykeln",ttc:"Läge: Bli gravid · Fokus på ägglossning och fertila dagar",preg:"Läge: Gravid · Vecka för vecka",baby:"Läge: Bebis · Logga mat, blöjor och sömn"}[m],m==="baby"?"baby":m==="preg"?"baby":"fer");
   if((m==="preg"&&!D.cfg.due)||(m==="baby"&&!D.cfg.bbirth))setTimeout(()=>openSheetKind("setup"),300)}
 /* Fertility / trying to conceive */
 function renderTTC(){const T=today();let strip="";if(CUR){for(let i=0;i<14;i++){const d=addD(T,i),c=chance(d),m=MAP[d]||{};strip+=`<button data-cd2="${d}" aria-label="${fmtDL(d)}: ${m.p||m.pp?"mens":CH[c].toLowerCase()+" chans"}"><div class="bx"><span style="height:${18+c*24}px;background:${m.p||m.pp?"var(--per)":c===2?"var(--fer)":c===1?"var(--ferS)":"var(--rule)"};${m.pp?"opacity:.45":""}"></span></div><small>${i?WDS[(dOf(d).getDay()+6)%7].slice(0,2):"Nu"}</small><b>${dOf(d).getDate()}</b></button>`}}
@@ -1647,6 +1652,38 @@ function profCard(){const m=D.cfg.mode,edit=`<button class="btn soft" data-sheet
   return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg(m)}</div><div><b>Din cykel</b><small>${ST?ST.cyc:D.cfg.cyc} dagar · mens ${ST?ST.per:D.cfg.per} dagar${ST&&ST.n>=3?" · från dina loggar":" · din uppgift"}</small></div>${edit}</div></div>`}
 document.addEventListener("click",e=>{const k=e.target.closest("[data-kid]");if(k){switchBaby(k.dataset.kid);const b=D.cfg.babies.find(x=>x.id===k.dataset.kid);toast("Visar "+(b&&b.name||"bebisen"),"baby")}});
 Object.assign(ACT,{newBaby(){if(D.cfg.mode!=="baby")setMode("baby");openSheetKind("setup","new")},async rmBaby(){const C=D.cfg,id=C.bid,b=C.babies.find(x=>x.id===id);if(!await ask("Ta bort "+(b&&b.name||"bebisen")+"?","All loggning för den här bebisen raderas.","Ta bort"))return;const next=C.babies.find(x=>x.id!==id);C.babies=C.babies.filter(x=>x.id!==id);const nx=(D.baby.kids||{})[next.id]||{};BKEYS.forEach(k2=>D.baby[k2]=nx[k2]||(k2==="run"?null:[]));if(D.baby.kids)delete D.baby.kids[next.id];C.bid=next.id;C.bname=next.name;C.bbirth=next.birth;persist("baby");persist("cfg");closeSheet();render();toast("Borttagen","del")}});
+/* Standalone app (GitHub Pages and the Android app): everything stays on this device.
+   Features that need Claude (assistant, chats, partner sharing) are hidden here. */
+if(SOLO){document.documentElement.classList.add("solo");if(INAPP)document.documentElement.classList.add("inapp");
+  const _go=go;go=function(t,...a){if(t==="c"||t==="p"||t==="f")t="h";return _go(t,...a)};
+  /* Saving files: the Android app saves to Downloads; a browser downloads the file. */
+  DL={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith(".ics")?"text/calendar":"text/plain"});
+    if(window.BabiskollApp){const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(",")[1]);f.readAsDataURL(blob)});if(!window.BabiskollApp.saveFile(filename,blob.type||"application/octet-stream",b64))throw{code:"failed"};return}
+    const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+}
+/* Android back button: close what is open, then go back a page, and leave the app only from Idag. */
+function appBack(){
+  if(!$("st").hidden){closeStories();return true}
+  if($("modal").classList.contains("on")){$("m_no").click();return true}
+  if($("dp").classList.contains("on")){closeDP();return true}
+  if($("sh").classList.contains("on")){closeSheet();return true}
+  if($("lg").classList.contains("on")){closeLog();return true}
+  if($("drawer").classList.contains("on")){closeDrawer();return true}
+  if($("wl").classList.contains("on"))return false;
+  if(SUBV[TAB]){go(PREV||"h");return true}
+  if(TAB!=="h"){go("h");return true}
+  return false}
+/* New version: compare this build with the published one when the app comes back into view and every 15 minutes. */
+function checkUpdate(){if(!SOLO||!navigator.onLine)return;
+  const url=INAPP?"https://raw.githubusercontent.com/Agrinders/babiskoll/main/version.json":"version.json";
+  fetch(url+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(!v||!v.build||v.build===BUILD||document.querySelector(".toast.upd"))return;
+    const t=toast(INAPP?"Ny version finns · Hämta den nya appen och installera den över den gamla. Din data ligger kvar.":"Ny version finns","info",15000);if(!t)return;t.classList.add("upd");
+    const b=document.createElement("button");b.className="tbtn";b.textContent=INAPP?"Hämta":"Uppdatera";b.onclick=e=>{e.stopPropagation();if(INAPP)location.href="https://github.com/Agrinders/babiskoll/releases/latest/download/babiskoll.apk";else location.reload()};t.appendChild(b)}).catch(()=>{})}
+if(SOLO&&typeof BUILD!=="undefined"&&BUILD!=="dev"){setTimeout(checkUpdate,4000);setInterval(checkUpdate,15*6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()})}
+if(SOLO&&!INAPP&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* Android app: give the status bar the app's background so it blends in, in light and dark. */
+function paintBars(){if(!window.BabiskollApp||!window.BabiskollApp.setBars)return;const c=getComputedStyle(document.body).backgroundColor,m=c.match(/\d+(\.\d+)?/g);if(!m)return;const[r,g,b]=m.map(Number),hex="#"+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,"0")).join("");window.BabiskollApp.setBars(hex,(r*299+g*587+b*114)/1000>150)}
+if(INAPP){const _at=applyTheme;applyTheme=function(){_at();requestAnimationFrame(paintBars)};try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>requestAnimationFrame(paintBars))}catch(e){}}
 /* Drawer */
 const openDrawer=()=>{$("drawer").classList.add("on");$("scrim").classList.add("on")},closeDrawer=()=>{$("drawer").classList.remove("on");$("scrim").classList.remove("on")};
 $("menu").onclick=()=>SUBV[TAB]?go(PREV):openDrawer();$("scrim").onclick=closeDrawer;
