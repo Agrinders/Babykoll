@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#fbf0f2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="icon" href="assets/identity/favicon.png"><link rel="apple-touch-icon" href="assets/identity/icon-192.png"><link rel="artifact-thumbnail" href="assets/identity/thumb.jpg">
 <style>
 :root{--desk:#fbf0f2;--paper:#ffffff;--glass:rgba(255,255,255,.76);--glass2:rgba(255,255,255,.6);--rule:rgba(60,24,52,.11);--ink:#2c1730;--soft:#7a6277;--pen:#b8326a;--per:#ee4d7a;--perS:#fbd3df;--fer:#1f9e92;--ferS:#cdeee9;--ovu:#127a70;--lav:#8a6fd6;--good:#1d7a52;--warn:#8a5a0c;--bad:#b4303e;--dk:0;--hand:Fraunces,Georgia,serif;--ui:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;--shadow:0 12px 34px rgba(90,30,70,.10);--b1:#ffb3c8;--b2:#a9e5dc;--b3:#d6c8ff;--onpen:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#160d17;--paper:#22152a;--glass:rgba(34,21,42,.74);--glass2:rgba(34,21,42,.6);--rule:rgba(255,226,245,.13);--ink:#f8ecf5;--soft:#c5adc2;--pen:#ff8db4;--per:#ff6b93;--perS:#5a2338;--fer:#4fd1c2;--ferS:#17423f;--ovu:#7fe6da;--lav:#b7a3ff;--good:#7fdcae;--warn:#f0c77d;--bad:#ff9aa5;--dk:1;--shadow:0 14px 40px rgba(0,0,0,.42);--b1:#6e2246;--b2:#164a46;--b3:#3a2c6b;--onpen:#2a1020;color-scheme:dark}}
@@ -325,12 +326,23 @@ section.anim>.tabs{animation:none}
 /* Notifications sit just under the title bar, so the menu and calendar stay reachable */
 #toasts{top:calc(env(safe-area-inset-top,0px) + 74px)}
 .ic3{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ic3 span{width:60px;height:60px;font-size:30px;border-radius:20px}.ic3 button{font-size:12.5px;line-height:1.2}
+/* Custom illustrations */
+img.ai{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.womb .wbaby{position:relative;width:62%;height:62%;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(150,70,30,.25))}
+.womb .wfruit{position:absolute;right:4%;bottom:6%;width:30%;height:30%;background:rgba(255,255,255,.75);border-radius:50%;padding:7%;box-shadow:0 6px 16px rgba(120,50,20,.18)}
+.fruit{width:120px;height:120px;margin:4px auto}
+.scard span .ai,.stc .em .ai{width:64px;height:64px;margin:auto}.stc .em .ai{width:150px;height:150px}
+.bigt .em .ai{width:84px;height:84px;margin:0 auto}
+.logo.lg{background:none!important;box-shadow:none!important;width:80px;height:80px}
+.dhead .logo .ai,.mseg .mi{width:100%;height:100%}.mseg span{width:28px;height:28px;flex:none}
+.wopt .em .ai{width:44px;height:44px}
+.goal span{overflow:hidden;width:96px!important;height:96px!important;background:none!important}.goal span .ai{width:100%;height:100%}
 </style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="toasts" aria-live="polite"></div><div id="scrim"></div>
-<div id="lock" hidden><div class="logo">🌸</div><b style="font:600 22px var(--hand)">Ange din PIN-kod</b><div class="dots" id="lk_d"><i></i><i></i><i></i><i></i></div><div class="pad" id="lk_p"></div><button class="lnk" id="lk_f">Glömt koden?</button></div>
+<div id="lock" hidden><div class="logo lg"><img src="assets/identity/logo-mark.webp" alt="" class="ai" data-fb="🌸"></div><b style="font:600 22px var(--hand)">Ange din PIN-kod</b><div class="dots" id="lk_d"><i></i><i></i><i></i><i></i></div><div class="pad" id="lk_p"></div><button class="lnk" id="lk_f">Glömt koden?</button></div>
 <aside id="drawer" aria-label="Meny">
 <div class="dhead"><div class="logo" id="dr_logo">🌸</div><div><h2>Bäbiskoll</h2><p class="sub" id="dr_sub"></p></div></div>
 <div class="sideh">Jag följer</div><div class="mseg" id="dr_mode"></div>
@@ -372,6 +384,14 @@ section.anim>.tabs{animation:none}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
+"use strict";
+/* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
+const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
+const img=(p,fb,cls,alt)=>`<img src="assets/${p}.webp" class="ai ${cls||""}" alt="${alt||""}" data-fb="${fb||""}" draggable="false">`;
+const fruitImg=(w,cls)=>img("size/"+FRUIT[Math.min(42,Math.max(4,w))],WEEKS[Math.min(42,Math.max(4,w))][1],cls,WEEKS[Math.min(42,Math.max(4,w))][0]);
+const babyImg=(w,cls)=>img("size/baby-"+(w<14?"early":w<28?"mid":"late"),"👶",cls,"Bebisen");
+const modeImg=(m,cls)=>img("modes/"+m,MODES[m][1],cls);
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.classList.contains("ai"))t.replaceWith(document.createTextNode(t.dataset.fb||""))},true);
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -572,7 +592,7 @@ function go(t,keep,fromHash){if(!HASH[t])t="h";if(SUBV[t]&&!SUBV[TAB]&&TAB!==t)P
   $("menu_i").innerHTML=SUBV[t]?'<path d="M15 5l-7 7 7 7"/>':'<path d="M4 7h16M4 12h16M4 17h10"/>';$("menu").setAttribute("aria-label",SUBV[t]?"Tillbaka":"Meny");$("calb").classList.toggle("on",t==="k");
   if(!fromHash){try{if(location.hash.slice(1)!==HASH[t])location.hash=HASH[t]}catch(e){}}
   try{sessionStorage.setItem("babiskoll.tab",t)}catch(e){}renderTab();if(!keep)scrollTo({top:0})}
-function render(){compute();applyTheme();document.documentElement.dataset.md=D.cfg.mode;$("dr_logo").textContent=MODES[D.cfg.mode][1];$("dr_mode").innerHTML=Object.entries(MODES).map(([k,[n,em]])=>`<button class="${k===D.cfg.mode?"on":""}" data-mode="${k}"><span>${em}</span>${n}</button>`).join("");$("nav_g").textContent=GTAB[D.cfg.mode];if(TAB==="g")$("ttl").textContent=GTAB[D.cfg.mode];$("dr_sub").textContent=MODES[D.cfg.mode][1]+" "+MODES[D.cfg.mode][0]+" · "+MODES[D.cfg.mode][2];renderTab();bellDot();chatDot()}
+function render(){compute();applyTheme();document.documentElement.dataset.md=D.cfg.mode;$("dr_logo").innerHTML=modeImg(D.cfg.mode);$("dr_mode").innerHTML=Object.entries(MODES).map(([k,[n,em]])=>`<button class="${k===D.cfg.mode?"on":""}" data-mode="${k}"><span>${modeImg(k,"mi")}</span>${n}</button>`).join("");$("nav_g").textContent=GTAB[D.cfg.mode];if(TAB==="g")$("ttl").textContent=GTAB[D.cfg.mode];$("dr_sub").textContent=MODES[D.cfg.mode][1]+" "+MODES[D.cfg.mode][0]+" · "+MODES[D.cfg.mode][2];renderTab();bellDot();chatDot()}
 function renderTab(){const grp=NAVOF[TAB]||TAB;({h:renderHome,k:renderCal,a:renderAnalys,g:renderG,f:renderAsk,i:renderInsights,l:renderLogg,c:renderChats,p:renderPartner})[TAB]();segTop(TAB)}
 function segTop(id){const grp=NAVOF[id]||id,el=$(id);if(!SEGS[grp]||!el||el.querySelector(":scope>.tabs"))return;el.insertAdjacentHTML("afterbegin",`<div class="tabs">${SEGS[grp].map(([k,n])=>`<button class="${k===id?"on":""}" data-go="${k}">${n}</button>`).join("")}</div>`)}
 const ico=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -594,7 +614,7 @@ function heroCycle(){if(!CUR)return`<div class="sheet hero"><div class="ring"><d
   ${raRow([[C.inPer?"editPer":"perStart",drop,C.inPer?"Ändra mens":"Mensen kom",1],["log:"+T,'<path d="M12 5v14M5 12h14"/>',"Symtom"],["log:"+T,'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',"Sex"],["log:"+T,'<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/>',"Temperatur"]])}</div></div>`}
 function heroPreg(){const P=pregInfo();if(!P)return`<div class="sheet hero"><div class="logo" style="margin:0 auto 10px">🤰</div><b class="head">Grattis!</b><p class="note">Ange beräknat förlossningsdatum (BF) så följer vi graviditeten vecka för vecka.</p><div class="hbtns"><button class="btn" data-sheet="setup">Ange BF</button></div></div>`;
   const w=Math.min(42,Math.max(4,P.w)),W=WEEKS[w],sz=Math.round(44+Math.min(38,w-4)*1.5),T=today(),tri=[0,1,2].map(i=>Math.max(0,Math.min(1,(P.g-[0,98,196][i])/[98,98,84][i])));
-  return`<div class="sheet hero pg">${weekStrip()}<button class="womb" data-sheet="week" aria-label="Läs om vecka ${w}"><i class="glow"></i><i class="beat"></i><span style="font-size:${sz}px">${W[1]}</span></button>
+  return`<div class="sheet hero pg">${weekStrip()}<button class="womb" data-sheet="week" aria-label="Läs om vecka ${w}"><i class="glow"></i><i class="beat"></i><span class="wbaby">${babyImg(w)}</span><span class="wfruit">${fruitImg(w)}</span></button>
   <button class="wkb" data-sheet="week">${P.w} ${P.w===1?"vecka":"veckor"}, ${P.d} ${P.d===1?"dag":"dagar"}<span aria-hidden="true">›</span></button><p class="note" style="margin:2px 0 0">Lika stor som ${W[0]} · ca ${W[2]}${W[3]?", "+W[3]:""}</p>
   ${raRow([["sheet:week",'<circle cx="12" cy="9" r="4"/><path d="M8.5 12.5c-2 1.5-3 3.6-3 6h13c0-2.4-1-4.5-3-6"/>',"Bebisens tillväxt",1],["log:"+T,'<path d="M12 5v14M5 12h14"/>',"Symtom"],["log:"+T,'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',"Sex"],["log:"+T,'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0l-2.5 3"/>',"Vikt"]])}</div>
   <div class="sheet"><b class="head" style="margin:0">${P.left>0?P.left+" dagar kvar":P.left===0?"BF är idag!":Math.abs(P.left)+" dagar över BF"}</b><p class="note" style="margin-top:2px">BF ${fmtD(P.due,{day:"numeric",month:"long",year:"numeric"})} · Trimester ${P.tri}</p>
@@ -793,7 +813,7 @@ function saveSetup(){const m=D.cfg.mode;
     if(l){if(l>today()){toast("Datumet ligger i framtiden","warn");return}if(!periods().some(p=>p.s<=l&&p.e>=l)){for(let i=0;i<D.cfg.per;i++){const d=addD(l,i);if(d>today())break;const v=day(d,true);if(!v.flow)v.flow=i===0?2:i<3?3:i<D.cfg.per-1?2:1}persist("days")}}
     toast("Sparat · Prognosen är uppdaterad","per")}
   closeSheet();render()}
-function sheetMode(){return`<b>Vad vill du följa?</b><p>Du kan byta när du vill. Dina data finns kvar.</p>${Object.entries(MODES).map(([k,[n,em,s]])=>`<button class="wopt ${D.cfg.mode===k?"on":""}" data-mode="${k}"><span class="em">${em}</span><span><strong>${n}</strong><small>${s}</small></span></button>`).join("")}`}
+function sheetMode(){return`<b>Vad vill du följa?</b><p>Du kan byta när du vill. Dina data finns kvar.</p>${Object.entries(MODES).map(([k,[n,em,s]])=>`<button class="wopt ${D.cfg.mode===k?"on":""}" data-mode="${k}"><span class="em">${modeImg(k,"mi")}</span><span><strong>${n}</strong><small>${s}</small></span></button>`).join("")}`}
 function sheetPill(){const P=D.cfg.pill,T=today(),dim=dOf(T).getDate(),taken=Array.from({length:dim},(_,i)=>addD(T,-i)).filter(d=>D.days.d[d]?.pill).length;
   return`<b>P-piller</b><p>Bocka av pillret varje dag och få en påminnelse om du glömt.</p><div class="set"><span>Påminn mig<small>Visas när du öppnar appen efter tiden</small></span><button class="sw ${P.on?"on":""}" data-act="pillOn" aria-label="P-piller på/av"></button></div>
   <div class="form ${P.on?"":"hide"}" id="pl_f"><label for="pl_t">Tid</label><input id="pl_t" type="time" value="${P.time}"></div>${P.on?`<p class="note">Den här månaden: ${taken} av ${dim} dagar avbockade.</p>`:""}<div class="mact"><button class="btn w" data-act="savePill">Klar</button></div>`}
@@ -1100,7 +1120,7 @@ function phaseNow(d){if(!CUR)return null;const cd=diffD(CUR.L,d)+1,len=CUR.cyc,o
   const left=len-cd+1;if(cd>=ovd-5&&cd<=ovd+1)return"fertil";if(left<=5&&cd>ovd)return"pms";if(cd<=ST.per)return"mens";return cd<ovd?"follikel":"luteal"}
 function dailyStories(c,forP){const N=c.name||"hen",S=[],dayN=Math.floor(dOf(c.day||today())/864e5);
   if(c.mode==="preg"&&c.w!=null){const w=Math.min(42,Math.max(4,c.w)),W=WEEKS[w],B=pbody(w);
-    S.push({t:"Bebisen vecka "+w,em:W[1],bg:"c5",sub:"Lika stor som "+W[0],text:W[4],stat:"ca "+W[2]+(W[3]?" · "+W[3]:""),act:forP?null:["Läs mer om vecka "+w,"sheet:week"]});
+    S.push({t:"Bebisen vecka "+w,em:fruitImg(w),bg:"c5",sub:"Lika stor som "+W[0],text:W[4],stat:"ca "+W[2]+(W[3]?" · "+W[3]:""),act:forP?null:["Läs mer om vecka "+w,"sheet:week"]});
     S.push({t:(forP?"Kroppen":"Din kropp")+" vecka "+w,em:"🤰",bg:"c1",text:B[2],act:forP?null:["Logga hur du mår","log"]});
     S.push({t:"Möjliga symtom",em:"🩺",bg:"c4",list:B[3],text:forP?"Det här är vanligt just nu.":"Det här är vanligt just nu. Logga det du känner så ser du mönster.",act:forP?null:["Logga symtom","log"]});
     S.push(forP?{t:"Så kan du stötta",em:"🤝",bg:"c2",text:PHELP[(c.tri||1)-1]}:{t:"Tips för veckan",em:"💡",bg:"c2",text:B[4]});
@@ -1166,7 +1186,7 @@ let WKS=null,WKT=0;
 function sheetWeek(){const P=pregInfo();if(WKS==null)WKS=P?Math.min(42,Math.max(4,P.w)):12;const w=WKS,W=WEEKS[w],B=pbody(w),tri=w<14?1:w<28?2:3;
   const tabs=["Bebisen","Din kropp","Symtom","Tips"],body=[`<div class="tiles" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><div class="tile"><span class="lbl">Längd</span><b>ca ${W[2]}</b></div><div class="tile"><span class="lbl">Vikt</span><b>${W[3]?"ca "+W[3]:"&lt; 1 g"}</b></div></div><p style="color:var(--ink);margin:0">${esc(W[4])}</p>`,`<p style="color:var(--ink);margin:0">${esc(B[2])}</p>`,`<div class="chips">${B[3].map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div><p>Logga det du känner i dagsloggen så ser du dina mönster under Mina trender.</p>`,`<p style="color:var(--ink);margin:0">${esc(B[4])}</p>`][WKT];
   return`<div class="gnav"><button data-wk="-1" aria-label="Föregående vecka" ${w<=4?"disabled style='opacity:.3'":""}>‹</button><span>Vecka ${w}${P&&P.w===w?" · nu":""}</span><button data-wk="1" aria-label="Nästa vecka" ${w>=42?"disabled style='opacity:.3'":""}>›</button></div>
-  <div style="text-align:center"><div class="fruit">${W[1]}</div><p style="margin:0 0 4px">Lika stor som ${W[0]} · trimester ${tri}</p></div>
+  <div style="text-align:center"><div class="fruit">${fruitImg(w)}</div><p style="margin:0 0 4px">Lika stor som ${W[0]} · trimester ${tri}</p></div>
   <div class="seg" style="grid-auto-columns:1fr">${tabs.map((n,i)=>`<button class="${i===WKT?"on":""}" data-wkt="${i}" style="font-size:13px">${n}</button>`).join("")}</div>${body}
   <p class="disc">Måtten är genomsnitt. Varje graviditet är olika.</p><div class="mact"><button class="btn w" data-act="close">Stäng</button></div>`}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-wk]");if(a&&!a.disabled){WKS=Math.max(4,Math.min(42,WKS+ +a.dataset.wk));openSheet(sheetWeek(),"week");return}const t=e.target.closest("[data-wkt]");if(t){WKT=+t.dataset.wkt;openSheet(sheetWeek(),"week")}});
@@ -1278,7 +1298,7 @@ async function stopShare(silent){D.cfg.share.on=false;persist("cfg");if(PCOL){tr
 function partnerStart(){if(!DB||!UID||PCOL)return;PCOL=DB.collection("partner");if(D.cfg.share.on&&!ANON)publishShare();if(D.cfg.partner)follow(D.cfg.partner);if(TAB==="p")renderPartner()}
 async function follow(code){if(!PCOL)return;if(PUNSUB){try{PUNSUB()}catch(e){}PUNSUB=null}PERR="";const h=await phash(code),key=await pkey(code);
   PUNSUB=PCOL.where("h","==",h).limit(1).onSnapshot(async s=>{const d=s.docs[0];if(!d){PSNAP=null;PERR="none"}else{try{const v=d.data(),pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(v.iv)},key,ub64(v.ct));PSNAP=JSON.parse(new TextDecoder().decode(pt));PERR=""}catch(e){PSNAP=null;PERR="bad"}}if(TAB==="p")renderPartner()},()=>{PERR="err";if(TAB==="p")renderPartner()})}
-function bigTile(c){const N=c.name||"";if(c.mode==="preg"&&c.w!=null){const W=WEEKS[Math.min(42,Math.max(4,c.w))];return`<div class="bigt" style="background:linear-gradient(150deg,#f6b07a,#e9875a)"><span class="em">${W[1]}</span><b>${c.w} veckor${c.d?" + "+c.d+" d":""}</b><small>${c.left!=null?(c.left>0?c.left+" dagar kvar till BF":"BF har passerat"):""}</small></div>`}
+function bigTile(c){const N=c.name||"";if(c.mode==="preg"&&c.w!=null){const W=WEEKS[Math.min(42,Math.max(4,c.w))];return`<div class="bigt" style="background:linear-gradient(150deg,#f6b07a,#e9875a)"><span class="em">${fruitImg(c.w)}</span><b>${c.w} veckor${c.d?" + "+c.d+" d":""}</b><small>${c.left!=null?(c.left>0?c.left+" dagar kvar till BF":"BF har passerat"):""}</small></div>`}
   if(c.mode==="baby"&&c.btxt)return`<div class="bigt" style="background:linear-gradient(150deg,#b9a6ff,#7a5ad8)"><span class="em">👶</span><b>${esc(c.bname||"Bebisen")}</b><small>${esc(c.btxt)}</small></div>`;
   if(c.phase){const P=PHASE[c.phase];return`<div class="bigt" style="background:linear-gradient(150deg,#f56b93,#c43a74)"><span class="em">${P.em}</span><b>${esc(PHN[c.phase])}</b><small>${c.cd?"Cykeldag "+c.cd:""}${c.inPer?" · mens":c.late?" · mensen är "+c.late+" d sen":c.inWin?" · mens kan komma när som helst":c.to!=null?" · mens om ca "+c.to+" d":""}</small></div>`}
   return`<div class="bigt" style="background:linear-gradient(150deg,#9b8bb0,#6f5f86)"><span class="em">🔒</span><b>${esc(N||"Delat")}</b><small>Bara det som valts att dela visas</small></div>`}
@@ -1304,8 +1324,9 @@ Object.assign(ACT,{async startShare(){if(!PCOL){toast("Partnerdelning fungerar n
   async join(){const c=normCode($("jn_c").value);if(c.length!==8){toast("Koden har åtta tecken","warn");return}if(D.cfg.share.on&&c===D.cfg.share.code){toast("Det där är din egen kod","warn");return}D.cfg.partner=c;persist("cfg");closeSheet();PSNAP=null;follow(c);renderPartner();toast("Du följer nu det som delas med dig","ok")},
   async unfollow(){if(!await ask("Sluta följa?","Du ser inte längre det som delas med dig.","Sluta följa"))return;D.cfg.partner="";PSNAP=null;if(PUNSUB){try{PUNSUB()}catch(e){}PUNSUB=null}persist("cfg");renderPartner()}});
 /* First start: pick your goals (several allowed), then choose an empty start or an example to look around in. */
+const GIMG={ttc:"get-pregnant",preg:"follow-pregnancy",cycle:"follow-period",kropp:"understand-body",flyt:"discharge",sex:"sex-life",baby:"baby-care"};
 const GOALS_L=[["ttc","🧪","Bli gravid","#ead7f3"],["preg","🤰","Följa min graviditet","#fde1e8"],["cycle","📅","Följa min mens","#d8e9f7"],["kropp","🌿","Förstå min kropp","#fde9e2"],["flyt","💧","Förstå mina flytningar","#e8dcf3"],["sex","💞","Förbättra mitt sexliv","#f3dde8"],["baby","👶","Ta hand om min bebis","#e2f1ea"]];
-function welcome(step){if(step!==2){$("wl_b").innerHTML=`<div class="logo">🌸</div><b>Vad har du för mål?</b><p>Välj så många du vill.</p><div class="goals">${GOALS_L.map(([k,em,n,c])=>`<button class="goal ${GOALS.includes(k)?"on":""}" data-goal="${k}"><span style="background:${c}">${em}</span>${n}</button>`).join("")}</div>
+function welcome(step){if(step!==2){$("wl_b").innerHTML=`<div class="logo lg">${img("identity/logo-mark","🌸")}</div><b>Vad har du för mål?</b><p>Välj så många du vill.</p><div class="goals">${GOALS_L.map(([k,em,n,c])=>`<button class="goal ${GOALS.includes(k)?"on":""}" data-goal="${k}"><span style="background:${c}">${img("goals/"+GIMG[k],em)}</span>${n}</button>`).join("")}</div>
   <button class="none ${GOALS.includes("none")?"on":""}" data-goal="none"><i></i>Inget av ovan</button><button class="btn w" data-wnext ${GOALS.length?"":"disabled style='opacity:.45'"}>Nästa</button>`}
   else $("wl_b").innerHTML=`<div class="logo">✨</div><b>Hur vill du börja?</b><p>Du kan alltid ändra senare.</p><button class="wopt" data-wm="empty"><span class="em">🌱</span><span><strong>Börja tomt</strong><small>Fyll i dina egna uppgifter</small></span></button><button class="wopt" data-wm="ex" style="border-style:dashed"><span class="em">👀</span><span><strong>Titta runt med exempeldata</strong><small>Påhittade data som du tar bort med ett tryck under Mina data</small></span></button><button class="lnk" data-wback style="display:block;margin:10px auto 0">‹ Tillbaka</button><p class="disc">Det du loggar är privat för dig. Prognoser är uppskattningar och fungerar inte som preventivmedel.</p>`;
   $("wl").classList.add("on")}

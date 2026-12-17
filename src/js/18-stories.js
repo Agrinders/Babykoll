@@ -10,7 +10,7 @@ function phaseNow(d){if(!CUR)return null;const cd=diffD(CUR.L,d)+1,len=CUR.cyc,o
   const left=len-cd+1;if(cd>=ovd-5&&cd<=ovd+1)return"fertil";if(left<=5&&cd>ovd)return"pms";if(cd<=ST.per)return"mens";return cd<ovd?"follikel":"luteal"}
 function dailyStories(c,forP){const N=c.name||"hen",S=[],dayN=Math.floor(dOf(c.day||today())/864e5);
   if(c.mode==="preg"&&c.w!=null){const w=Math.min(42,Math.max(4,c.w)),W=WEEKS[w],B=pbody(w);
-    S.push({t:"Bebisen vecka "+w,em:W[1],bg:"c5",sub:"Lika stor som "+W[0],text:W[4],stat:"ca "+W[2]+(W[3]?" · "+W[3]:""),act:forP?null:["Läs mer om vecka "+w,"sheet:week"]});
+    S.push({t:"Bebisen vecka "+w,em:fruitImg(w),bg:"c5",sub:"Lika stor som "+W[0],text:W[4],stat:"ca "+W[2]+(W[3]?" · "+W[3]:""),act:forP?null:["Läs mer om vecka "+w,"sheet:week"]});
     S.push({t:(forP?"Kroppen":"Din kropp")+" vecka "+w,em:"🤰",bg:"c1",text:B[2],act:forP?null:["Logga hur du mår","log"]});
     S.push({t:"Möjliga symtom",em:"🩺",bg:"c4",list:B[3],text:forP?"Det här är vanligt just nu.":"Det här är vanligt just nu. Logga det du känner så ser du mönster.",act:forP?null:["Logga symtom","log"]});
     S.push(forP?{t:"Så kan du stötta",em:"🤝",bg:"c2",text:PHELP[(c.tri||1)-1]}:{t:"Tips för veckan",em:"💡",bg:"c2",text:B[4]});
