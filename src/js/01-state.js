@@ -13,7 +13,7 @@ const WDS=["Mån","Tis","Ons","Tor","Fre","Lör","Sön"];
 const fmtD=(s,o)=>dOf(s).toLocaleDateString("sv-SE",o||{day:"numeric",month:"short"});
 const fmtDL=s=>dOf(s).toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())};
-const dur=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60?m%60+" min":"")};
+const dur=ms=>{const m=Math.round(ms/6e4);if(m>=2880){const d=Math.round(m/1440);return d+" dagar"}return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")};
 const num=v=>{const n=parseFloat(String(v).replace(",",".").replace(/\s/g,""));return isFinite(n)?n:null};
 const fmtN=(n,d=1)=>n==null?"–":n.toLocaleString("sv-SE",{maximumFractionDigits:d});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);

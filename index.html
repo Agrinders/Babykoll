@@ -337,6 +337,9 @@ img.ai{display:block;width:100%;height:100%;object-fit:contain;user-select:none;
 .dhead .logo .ai,.mseg .mi{width:100%;height:100%}.mseg span{width:28px;height:28px;flex:none}
 .wopt .em .ai{width:44px;height:44px}
 .goal span{overflow:hidden;width:96px!important;height:96px!important;background:none!important}.goal span .ai{width:100%;height:100%}
+.nrow i .ai{width:30px;height:30px}.nrow i{background:var(--paper)}
+.lrow .em .ai{width:44px;height:44px}.card .em .ai{width:56px;height:56px;margin:0}
+.scard span .ai{width:84px;height:84px}
 </style>
 </head>
 <body>
@@ -407,7 +410,7 @@ const WDS=["Mån","Tis","Ons","Tor","Fre","Lör","Sön"];
 const fmtD=(s,o)=>dOf(s).toLocaleDateString("sv-SE",o||{day:"numeric",month:"short"});
 const fmtDL=s=>dOf(s).toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())};
-const dur=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60?m%60+" min":"")};
+const dur=ms=>{const m=Math.round(ms/6e4);if(m>=2880){const d=Math.round(m/1440);return d+" dagar"}return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")};
 const num=v=>{const n=parseFloat(String(v).replace(",",".").replace(/\s/g,""));return isFinite(n)?n:null};
 const fmtN=(n,d=1)=>n==null?"–":n.toLocaleString("sv-SE",{maximumFractionDigits:d});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -632,7 +635,8 @@ function renderHome(){const m=D.cfg.mode;$("h").innerHTML=(m==="preg"?heroPreg()
 /* "Just nu och snart": reminders that are due plus the next few things coming up, so nothing hides behind the bell. */
 function nowCard(){const N=dueNow(),U=upcoming().slice(0,3),em={per:"🩸",fer:"✨",baby:"👶",warn:"⚠️",pill:"💊",info:"🔔",bad:"⚠️"};if(!N.length&&!U.length)return"";
   const w=d=>{const n=diffD(today(),d);return n===0?"Idag":n===1?"I morgon":fmtD(d,{weekday:"short",day:"numeric",month:"short"})};
-  return`<div class="sheet now"><b class="head">Just nu och snart</b>${N.map(([k,a,b,kd])=>`<div class="nrow hot"><i>${em[kd]||"🔔"}</i><span><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:""}</span></div>`).join("")}${U.map(([d,t,k])=>`<div class="nrow"><i>${em[k]||"📅"}</i><span><b>${esc(t)}</b><small>${w(d)}</small></span></div>`).join("")}</div>`}
+  const nic=(k,kd,t)=>{const f=/^feed/.test(k)?"feed":k==="ovu"||/gglossning/.test(t)?"ovulation":k==="late"?"late":k==="week"||/^Vecka/.test(t)?"week":/förlossningsdatum/.test(t)?"due-date":/^ap/.test(k)||kd==="info"&&k&&k.length>3?"appointment":{per:"period",fer:"fertile",baby:"week",warn:"late",bad:"late",pill:"pill",info:"reminder"}[kd]||"reminder";return img("now/"+f,em[kd]||"🔔")};
+  return`<div class="sheet now"><b class="head">Just nu och snart</b>${N.map(([k,a,b,kd])=>`<div class="nrow hot"><i>${nic(k,kd,a)}</i><span><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:""}</span></div>`).join("")}${U.map(([d,t,k])=>`<div class="nrow"><i>${nic(k==="info"?"ap":"",k,t)}</i><span><b>${esc(t)}</b><small>${w(d)}</small></span></div>`).join("")}</div>`}
 let CM=null,SEL=null,EDIT=false;
 function dayLine(d){const v=D.days.d[d]||{},m=MAP[d]||{},bits=[];
   if(D.cfg.mode==="cycle"||D.cfg.mode==="ttc"){const P=ST.P;let s=null;P.forEach(p=>{if(p.s<=d)s=p.s});if(s&&diffD(s,d)<60)bits.push("Cykeldag "+(diffD(s,d)+1));
@@ -845,7 +849,7 @@ function dueNow(){const T=today(),R=D.cfg.rem,m=D.cfg.mode,out=[],now=new Date()
   if(R.log&&now.getHours()>=20&&!D.days.d[T]&&m!=="baby")out.push(["log","Hur har dagen varit?","Logga symtom och humör","info"]);
   if(m==="preg"){const P=pregInfo();if(P&&P.d===0&&P.w>=4&&P.w<=42)out.push(["week","Vecka "+P.w+"! 🎉","Bebisen är lika stor som "+WEEKS[P.w][0],"baby"])}
   if(R.appt&&m==="preg")D.preg.appts.forEach(a=>{const d=diffD(T,a.d);if(d===0||d===1)out.push(["ap"+a.id+d,(d?"Imorgon: ":"Idag: ")+a.n,a.t?"Kl "+a.t:"","info"])});
-  if(m==="baby"&&R.feed&&!D.baby.run){const lf=[...D.baby.feeds].sort((a,b)=>b.t-a.t)[0];if(lf&&Date.now()-lf.t>R.feedH*36e5)out.push(["feed"+lf.id,"Det har gått "+dur(Date.now()-lf.t)+" sedan senaste måltiden","Dags att äta snart?","baby"])}
+  if(m==="baby"&&R.feed&&!D.baby.run){const lf=[...D.baby.feeds].sort((a,b)=>b.t-a.t)[0];if(lf&&Date.now()-lf.t>R.feedH*36e5&&Date.now()-lf.t<24*36e5)out.push(["feed"+lf.id,"Det har gått "+dur(Date.now()-lf.t)+" sedan senaste måltiden","Dags att äta snart?","baby"])}
   if(D.baby.sched&&D.baby.sched.length)out.push(...schedDue());
   return out}
 function checkRem(){if(!D.cfg.started||!$("lock").hidden)return;const T=today(),seen=lsGet("babiskoll.seen",{});let n=0;
@@ -1121,18 +1125,18 @@ function phaseNow(d){if(!CUR)return null;const cd=diffD(CUR.L,d)+1,len=CUR.cyc,o
 function dailyStories(c,forP){const N=c.name||"hen",S=[],dayN=Math.floor(dOf(c.day||today())/864e5);
   if(c.mode==="preg"&&c.w!=null){const w=Math.min(42,Math.max(4,c.w)),W=WEEKS[w],B=pbody(w);
     S.push({t:"Bebisen vecka "+w,em:fruitImg(w),bg:"c5",sub:"Lika stor som "+W[0],text:W[4],stat:"ca "+W[2]+(W[3]?" · "+W[3]:""),act:forP?null:["Läs mer om vecka "+w,"sheet:week"]});
-    S.push({t:(forP?"Kroppen":"Din kropp")+" vecka "+w,em:"🤰",bg:"c1",text:B[2],act:forP?null:["Logga hur du mår","log"]});
-    S.push({t:"Möjliga symtom",em:"🩺",bg:"c4",list:B[3],text:forP?"Det här är vanligt just nu.":"Det här är vanligt just nu. Logga det du känner så ser du mönster.",act:forP?null:["Logga symtom","log"]});
-    S.push(forP?{t:"Så kan du stötta",em:"🤝",bg:"c2",text:PHELP[(c.tri||1)-1]}:{t:"Tips för veckan",em:"💡",bg:"c2",text:B[4]});
-    if(!forP&&c.left!=null)S.push({t:c.left>0?c.left+" dagar kvar":"Snart dags!",em:"📅",bg:"c3",text:"Beräknat förlossningsdatum närmar sig. Ta det i din egen takt.",act:["Förbered dig","journey:forl"]})}
+    S.push({t:(forP?"Kroppen":"Din kropp")+" vecka "+w,em:img("stories/body-"+(w<14?1:w<28?2:3),"🤰"),bg:"c1",text:B[2],act:forP?null:["Logga hur du mår","log"]});
+    S.push({t:"Möjliga symtom",em:img("stories/symptoms","🩺"),bg:"c4",list:B[3],text:forP?"Det här är vanligt just nu.":"Det här är vanligt just nu. Logga det du känner så ser du mönster.",act:forP?null:["Logga symtom","log"]});
+    S.push(forP?{t:"Så kan du stötta",em:img("stories/support","🤝"),bg:"c2",text:PHELP[(c.tri||1)-1]}:{t:"Tips för veckan",em:img("stories/tip","💡"),bg:"c2",text:B[4]});
+    if(!forP&&c.left!=null)S.push({t:c.left>0?c.left+" dagar kvar":"Snart dags!",em:img("stories/countdown","📅"),bg:"c3",text:"Beräknat förlossningsdatum närmar sig. Ta det i din egen takt.",act:["Förbered dig","journey:forl"]})}
   else if(c.mode==="baby"&&c.bd!=null&&c.bd>=0){const B=bage(c.bd),n=c.bname||"Bebisen";
-    S.push({t:n+" idag",em:"👶",bg:"c3",sub:c.btxt,text:B[2]});S.push({t:"Sömn",em:"😴",bg:"c5",text:B[3]});S.push({t:"Mat",em:"🍼",bg:"c2",text:B[4],act:forP?null:["Logga en måltid","go:g"]});S.push({t:forP?"Så kan du stötta":"Dagens tips",em:"💡",bg:"c4",text:forP?"Ta över en matning, ett blöjbyte eller en promenad så att det blir tid för vila.":B[5]})}
+    S.push({t:n+" idag",em:img("stories/baby-today","👶"),bg:"c3",sub:c.btxt,text:B[2]});S.push({t:"Sömn",em:img("stories/baby-sleep","😴"),bg:"c5",text:B[3]});S.push({t:"Mat",em:img("stories/baby-food","🍼"),bg:"c2",text:B[4],act:forP?null:["Logga en måltid","go:g"]});S.push({t:forP?"Så kan du stötta":"Dagens tips",em:img(forP?"stories/support":"stories/tip","💡"),bg:"c4",text:forP?"Ta över en matning, ett blöjbyte eller en promenad så att det blir tid för vila.":B[5]})}
   else if(c.phase){const P=PHASE[c.phase];
-    S.push({t:forP?"Kroppen idag":"Din kropp idag",em:P.em,bg:P.bg,sub:"Cykeldag "+c.cd+" · "+PHN[c.phase],text:P.body,stat:c.inPer?"Mens":c.late?"Mensen är "+c.late+" d sen":c.inWin?"Mens kan komma när som helst":"Mens om ca "+c.to+" d"});
-    S.push({t:"Möjliga symtom",em:"🩺",bg:"c4",list:[...new Set([...(c.pred||[]),...P.sym])].slice(0,5),text:c.pred&&c.pred.length?(forP?"Utifrån det som brukar återkomma.":"Utifrån det du brukar logga i den här fasen."):"Vanligt i den här fasen.",act:forP?null:["Logga symtom","log"]});
-    if(!forP||D.cfg.mode==="ttc")S.push({t:"Chans att bli gravid: "+CH[c.ch||0].toLowerCase(),em:c.ch===2?"✨":c.ch===1?"🌤️":"🌙",bg:c.ch?"c2":"c5",text:c.ch===2?"Du är i det fertila fönstret, nära ägglossningen.":c.ch===1?"Du är i början eller slutet av det fertila fönstret.":"Låg chans idag. Prognoser fungerar aldrig som preventivmedel.",act:forP?null:["Se fertila dagar","go:g"]});
-    S.push(forP?{t:"Så kan du stötta",em:"🤝",bg:"c2",text:P.help}:{t:"Dagens tips",em:"💡",bg:"c2",text:P.tip});
-    S.push({t:"Visste du?",em:"🧠",bg:"c3",text:FACTS[dayN%FACTS.length]})}
+    S.push({t:forP?"Kroppen idag":"Din kropp idag",em:img("stories/phase-"+{mens:"menstrual",follikel:"follicular",fertil:"fertile",luteal:"luteal",pms:"premenstrual"}[c.phase],P.em),bg:P.bg,sub:"Cykeldag "+c.cd+" · "+PHN[c.phase],text:P.body,stat:c.inPer?"Mens":c.late?"Mensen är "+c.late+" d sen":c.inWin?"Mens kan komma när som helst":"Mens om ca "+c.to+" d"});
+    S.push({t:"Möjliga symtom",em:img("stories/symptoms","🩺"),bg:"c4",list:[...new Set([...(c.pred||[]),...P.sym])].slice(0,5),text:c.pred&&c.pred.length?(forP?"Utifrån det som brukar återkomma.":"Utifrån det du brukar logga i den här fasen."):"Vanligt i den här fasen.",act:forP?null:["Logga symtom","log"]});
+    if(!forP||D.cfg.mode==="ttc")S.push({t:"Chans att bli gravid: "+CH[c.ch||0].toLowerCase(),em:img("stories/chance-"+["low","mid","high"][c.ch||0],c.ch===2?"✨":c.ch===1?"🌤️":"🌙"),bg:c.ch?"c2":"c5",text:c.ch===2?"Du är i det fertila fönstret, nära ägglossningen.":c.ch===1?"Du är i början eller slutet av det fertila fönstret.":"Låg chans idag. Prognoser fungerar aldrig som preventivmedel.",act:forP?null:["Se fertila dagar","go:g"]});
+    S.push(forP?{t:"Så kan du stötta",em:img("stories/support","🤝"),bg:"c2",text:P.help}:{t:"Dagens tips",em:img("stories/tip","💡"),bg:"c2",text:P.tip});
+    S.push({t:"Visste du?",em:img("stories/did-you-know","🧠"),bg:"c3",text:FACTS[dayN%FACTS.length]})}
   if(forP&&(c.sym||c.mood)&&((c.sym||[]).length||(c.mood||[]).length))S.push({t:"Loggat idag",em:"📝",bg:"c1",list:[...(c.mood||[]),...(c.sym||[])],text:N==="hen"?"Det här har din partner loggat idag.":N+" har loggat det här idag."});
   return S}
 function stSeen(){const v=lsGet("babiskoll.stseen",{});return v.d===today()?v.i||[]:[]}
@@ -1162,9 +1166,9 @@ const artFor=m=>a=>m==="cycle"?a.m==="cykel"||a.id==="fertil"||a.cat==="Sex"&&a.
 function icRow(L){return`<div class="ic3">${L.map(([a,em,n])=>{const[k,v,g]=a.split(":");return`<button ${k==="go"?`data-go="${v}"`:`data-sheet="${v}"${g?` data-arg="${g}"`:""}`}><span>${em}</span>${n}</button>`}).join("")}</div>`}
 function jState(j){const s=D.cfg.jr[j.id]||{done:0,last:""};return{...s,fin:s.done>=j.steps.length,open:s.done<j.steps.length&&s.last!==today()}}
 function journeyCards(){const m=D.cfg.mode,L=JOURNEYS.slice().sort((a,b)=>(b.m.includes(m)?1:0)-(a.m.includes(m)?1:0));
-  return`<div class="cards">${L.map(j=>{const s=jState(j);return`<button class="card ${j.c}" data-sheet="journey" data-arg="${j.id}" style="width:170px"><span class="em">${j.em}</span><span><small>${s.fin?"Klart ✓":s.done?"Steg "+(s.done+1)+" av "+j.steps.length:j.s}</small>${esc(j.t)}</span></button>`}).join("")}</div>`}
+  return`<div class="cards">${L.map(j=>{const s=jState(j);return`<button class="card ${j.c}" data-sheet="journey" data-arg="${j.id}" style="width:170px"><span class="em">${img("journeys/"+j.id,j.em)}</span><span><small>${s.fin?"Klart ✓":s.done?"Steg "+(s.done+1)+" av "+j.steps.length:j.s}</small>${esc(j.t)}</span></button>`}).join("")}</div>`}
 function journeyNudge(){const m=D.cfg.mode,act=JOURNEYS.find(j=>{const s=jState(j);return s.done>0&&!s.fin}),j=act||JOURNEYS.find(j=>j.m[0]===m&&!(D.cfg.jr[j.id]));if(!j)return"";const s=jState(j);
-  return`<button class="sheet lrow" data-sheet="journey" data-arg="${j.id}"><span class="em">${j.em}</span><span><b>${act?"Fortsätt: ":"Guidat program: "}${esc(j.t)}</b><small>${s.open?(s.done?"Steg "+(s.done+1)+" är redo":"Ett kort steg om dagen i "+j.steps.length+" dagar"):"Nästa steg låses upp i morgon"}</small></span><span aria-hidden="true">›</span></button>`}
+  return`<button class="sheet lrow" data-sheet="journey" data-arg="${j.id}"><span class="em">${img("journeys/"+j.id,j.em)}</span><span><b>${act?"Fortsätt: ":"Guidat program: "}${esc(j.t)}</b><small>${s.open?(s.done?"Steg "+(s.done+1)+" är redo":"Ett kort steg om dagen i "+j.steps.length+" dagar"):"Nästa steg låses upp i morgon"}</small></span><span aria-hidden="true">›</span></button>`}
 function libList(){const q=LIBQ.trim().toLowerCase(),sv=LIBC==="★",L=ART.filter(a=>(sv?D.cfg.saved.includes(a.id):!LIBC||a.cat===LIBC)&&(!q||(a.t+" "+a.b.map(x=>x.join(" ")).join(" ")).toLowerCase().includes(q)));
   return L.length?L.map(a=>`<button class="hd" data-art="${a.id}" style="grid-template-columns:40px minmax(0,1fr) auto"><span style="font-size:26px;grid-row:span 2">${a.em}</span><b>${esc(a.t)}</b><span class="c">${D.cfg.saved.includes(a.id)?"★":""}</span><small>${esc(a.cat)} · ${Math.max(1,Math.round(a.b.reduce((s,x)=>s+x[1].split(" ").length,0)/180))} min</small></button>`).join(""):`<p class="note" style="margin:6px 0">${sv?"Inga sparade artiklar än. Tryck på ☆ i en artikel för att spara den.":"Inga träffar."}</p>`}
 function renderInsights(){const m=D.cfg.mode,pop=ART.filter(artFor(m));

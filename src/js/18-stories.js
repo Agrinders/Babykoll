@@ -11,18 +11,18 @@ function phaseNow(d){if(!CUR)return null;const cd=diffD(CUR.L,d)+1,len=CUR.cyc,o
 function dailyStories(c,forP){const N=c.name||"hen",S=[],dayN=Math.floor(dOf(c.day||today())/864e5);
   if(c.mode==="preg"&&c.w!=null){const w=Math.min(42,Math.max(4,c.w)),W=WEEKS[w],B=pbody(w);
     S.push({t:"Bebisen vecka "+w,em:fruitImg(w),bg:"c5",sub:"Lika stor som "+W[0],text:W[4],stat:"ca "+W[2]+(W[3]?" · "+W[3]:""),act:forP?null:["Läs mer om vecka "+w,"sheet:week"]});
-    S.push({t:(forP?"Kroppen":"Din kropp")+" vecka "+w,em:"🤰",bg:"c1",text:B[2],act:forP?null:["Logga hur du mår","log"]});
-    S.push({t:"Möjliga symtom",em:"🩺",bg:"c4",list:B[3],text:forP?"Det här är vanligt just nu.":"Det här är vanligt just nu. Logga det du känner så ser du mönster.",act:forP?null:["Logga symtom","log"]});
-    S.push(forP?{t:"Så kan du stötta",em:"🤝",bg:"c2",text:PHELP[(c.tri||1)-1]}:{t:"Tips för veckan",em:"💡",bg:"c2",text:B[4]});
-    if(!forP&&c.left!=null)S.push({t:c.left>0?c.left+" dagar kvar":"Snart dags!",em:"📅",bg:"c3",text:"Beräknat förlossningsdatum närmar sig. Ta det i din egen takt.",act:["Förbered dig","journey:forl"]})}
+    S.push({t:(forP?"Kroppen":"Din kropp")+" vecka "+w,em:img("stories/body-"+(w<14?1:w<28?2:3),"🤰"),bg:"c1",text:B[2],act:forP?null:["Logga hur du mår","log"]});
+    S.push({t:"Möjliga symtom",em:img("stories/symptoms","🩺"),bg:"c4",list:B[3],text:forP?"Det här är vanligt just nu.":"Det här är vanligt just nu. Logga det du känner så ser du mönster.",act:forP?null:["Logga symtom","log"]});
+    S.push(forP?{t:"Så kan du stötta",em:img("stories/support","🤝"),bg:"c2",text:PHELP[(c.tri||1)-1]}:{t:"Tips för veckan",em:img("stories/tip","💡"),bg:"c2",text:B[4]});
+    if(!forP&&c.left!=null)S.push({t:c.left>0?c.left+" dagar kvar":"Snart dags!",em:img("stories/countdown","📅"),bg:"c3",text:"Beräknat förlossningsdatum närmar sig. Ta det i din egen takt.",act:["Förbered dig","journey:forl"]})}
   else if(c.mode==="baby"&&c.bd!=null&&c.bd>=0){const B=bage(c.bd),n=c.bname||"Bebisen";
-    S.push({t:n+" idag",em:"👶",bg:"c3",sub:c.btxt,text:B[2]});S.push({t:"Sömn",em:"😴",bg:"c5",text:B[3]});S.push({t:"Mat",em:"🍼",bg:"c2",text:B[4],act:forP?null:["Logga en måltid","go:g"]});S.push({t:forP?"Så kan du stötta":"Dagens tips",em:"💡",bg:"c4",text:forP?"Ta över en matning, ett blöjbyte eller en promenad så att det blir tid för vila.":B[5]})}
+    S.push({t:n+" idag",em:img("stories/baby-today","👶"),bg:"c3",sub:c.btxt,text:B[2]});S.push({t:"Sömn",em:img("stories/baby-sleep","😴"),bg:"c5",text:B[3]});S.push({t:"Mat",em:img("stories/baby-food","🍼"),bg:"c2",text:B[4],act:forP?null:["Logga en måltid","go:g"]});S.push({t:forP?"Så kan du stötta":"Dagens tips",em:img(forP?"stories/support":"stories/tip","💡"),bg:"c4",text:forP?"Ta över en matning, ett blöjbyte eller en promenad så att det blir tid för vila.":B[5]})}
   else if(c.phase){const P=PHASE[c.phase];
-    S.push({t:forP?"Kroppen idag":"Din kropp idag",em:P.em,bg:P.bg,sub:"Cykeldag "+c.cd+" · "+PHN[c.phase],text:P.body,stat:c.inPer?"Mens":c.late?"Mensen är "+c.late+" d sen":c.inWin?"Mens kan komma när som helst":"Mens om ca "+c.to+" d"});
-    S.push({t:"Möjliga symtom",em:"🩺",bg:"c4",list:[...new Set([...(c.pred||[]),...P.sym])].slice(0,5),text:c.pred&&c.pred.length?(forP?"Utifrån det som brukar återkomma.":"Utifrån det du brukar logga i den här fasen."):"Vanligt i den här fasen.",act:forP?null:["Logga symtom","log"]});
-    if(!forP||D.cfg.mode==="ttc")S.push({t:"Chans att bli gravid: "+CH[c.ch||0].toLowerCase(),em:c.ch===2?"✨":c.ch===1?"🌤️":"🌙",bg:c.ch?"c2":"c5",text:c.ch===2?"Du är i det fertila fönstret, nära ägglossningen.":c.ch===1?"Du är i början eller slutet av det fertila fönstret.":"Låg chans idag. Prognoser fungerar aldrig som preventivmedel.",act:forP?null:["Se fertila dagar","go:g"]});
-    S.push(forP?{t:"Så kan du stötta",em:"🤝",bg:"c2",text:P.help}:{t:"Dagens tips",em:"💡",bg:"c2",text:P.tip});
-    S.push({t:"Visste du?",em:"🧠",bg:"c3",text:FACTS[dayN%FACTS.length]})}
+    S.push({t:forP?"Kroppen idag":"Din kropp idag",em:img("stories/phase-"+{mens:"menstrual",follikel:"follicular",fertil:"fertile",luteal:"luteal",pms:"premenstrual"}[c.phase],P.em),bg:P.bg,sub:"Cykeldag "+c.cd+" · "+PHN[c.phase],text:P.body,stat:c.inPer?"Mens":c.late?"Mensen är "+c.late+" d sen":c.inWin?"Mens kan komma när som helst":"Mens om ca "+c.to+" d"});
+    S.push({t:"Möjliga symtom",em:img("stories/symptoms","🩺"),bg:"c4",list:[...new Set([...(c.pred||[]),...P.sym])].slice(0,5),text:c.pred&&c.pred.length?(forP?"Utifrån det som brukar återkomma.":"Utifrån det du brukar logga i den här fasen."):"Vanligt i den här fasen.",act:forP?null:["Logga symtom","log"]});
+    if(!forP||D.cfg.mode==="ttc")S.push({t:"Chans att bli gravid: "+CH[c.ch||0].toLowerCase(),em:img("stories/chance-"+["low","mid","high"][c.ch||0],c.ch===2?"✨":c.ch===1?"🌤️":"🌙"),bg:c.ch?"c2":"c5",text:c.ch===2?"Du är i det fertila fönstret, nära ägglossningen.":c.ch===1?"Du är i början eller slutet av det fertila fönstret.":"Låg chans idag. Prognoser fungerar aldrig som preventivmedel.",act:forP?null:["Se fertila dagar","go:g"]});
+    S.push(forP?{t:"Så kan du stötta",em:img("stories/support","🤝"),bg:"c2",text:P.help}:{t:"Dagens tips",em:img("stories/tip","💡"),bg:"c2",text:P.tip});
+    S.push({t:"Visste du?",em:img("stories/did-you-know","🧠"),bg:"c3",text:FACTS[dayN%FACTS.length]})}
   if(forP&&(c.sym||c.mood)&&((c.sym||[]).length||(c.mood||[]).length))S.push({t:"Loggat idag",em:"📝",bg:"c1",list:[...(c.mood||[]),...(c.sym||[])],text:N==="hen"?"Det här har din partner loggat idag.":N+" har loggat det här idag."});
   return S}
 function stSeen(){const v=lsGet("babiskoll.stseen",{});return v.d===today()?v.i||[]:[]}

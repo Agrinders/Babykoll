@@ -10,7 +10,7 @@ function dueNow(){const T=today(),R=D.cfg.rem,m=D.cfg.mode,out=[],now=new Date()
   if(R.log&&now.getHours()>=20&&!D.days.d[T]&&m!=="baby")out.push(["log","Hur har dagen varit?","Logga symtom och humör","info"]);
   if(m==="preg"){const P=pregInfo();if(P&&P.d===0&&P.w>=4&&P.w<=42)out.push(["week","Vecka "+P.w+"! 🎉","Bebisen är lika stor som "+WEEKS[P.w][0],"baby"])}
   if(R.appt&&m==="preg")D.preg.appts.forEach(a=>{const d=diffD(T,a.d);if(d===0||d===1)out.push(["ap"+a.id+d,(d?"Imorgon: ":"Idag: ")+a.n,a.t?"Kl "+a.t:"","info"])});
-  if(m==="baby"&&R.feed&&!D.baby.run){const lf=[...D.baby.feeds].sort((a,b)=>b.t-a.t)[0];if(lf&&Date.now()-lf.t>R.feedH*36e5)out.push(["feed"+lf.id,"Det har gått "+dur(Date.now()-lf.t)+" sedan senaste måltiden","Dags att äta snart?","baby"])}
+  if(m==="baby"&&R.feed&&!D.baby.run){const lf=[...D.baby.feeds].sort((a,b)=>b.t-a.t)[0];if(lf&&Date.now()-lf.t>R.feedH*36e5&&Date.now()-lf.t<24*36e5)out.push(["feed"+lf.id,"Det har gått "+dur(Date.now()-lf.t)+" sedan senaste måltiden","Dags att äta snart?","baby"])}
   if(D.baby.sched&&D.baby.sched.length)out.push(...schedDue());
   return out}
 function checkRem(){if(!D.cfg.started||!$("lock").hidden)return;const T=today(),seen=lsGet("babiskoll.seen",{});let n=0;
