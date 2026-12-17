@@ -365,3 +365,59 @@ main section{gap:14px}
 .seg button{white-space:nowrap;font-size:13px;padding:4px 6px}
 .sl{grid-template-columns:76px minmax(0,1fr) auto}.sl>b{white-space:nowrap;font-size:15px}
 .tabs button{font-size:13.5px}
+/* ——— Polish: smooth background, week strip, story cards, tactile buttons ——— */
+/* Smooth background: a soft mesh of four large, heavily blurred colour fields that drift very slowly */
+html,body{background:var(--desk)}
+#bg{background:linear-gradient(180deg,color-mix(in srgb,var(--b1) 22%,var(--desk)) 0%,var(--desk) 55%,color-mix(in srgb,var(--b2) 20%,var(--desk)) 100%)}
+#bg i{width:90vmax;height:90vmax;filter:blur(90px);opacity:.42;animation:drift2 36s ease-in-out infinite alternate;will-change:transform}
+#bg i:nth-child(1){background:radial-gradient(circle,var(--b1) 0%,transparent 70%);left:-40vmax;top:-45vmax}
+#bg i:nth-child(2){background:radial-gradient(circle,var(--b2) 0%,transparent 70%);right:-45vmax;top:10vh;animation-duration:44s;animation-delay:-10s}
+#bg i:nth-child(3){background:radial-gradient(circle,var(--b3) 0%,transparent 70%);left:-20vmax;bottom:-55vmax;animation-duration:52s;animation-delay:-20s}
+#bg i:nth-child(4){background:radial-gradient(circle,color-mix(in srgb,var(--pen) 35%,transparent) 0%,transparent 70%);right:-50vmax;bottom:-50vmax;opacity:.18;animation-duration:60s}
+@keyframes drift2{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6vmax,4vmax) scale(1.08)}100%{transform:translate(-4vmax,8vmax) scale(1.04)}}
+.sheet,.top,nav{background:color-mix(in srgb,var(--paper) 82%,transparent)}
+/* Week strip: calm filled circles, no dashed borders */
+.wk{gap:2px}
+.wk button{padding:6px 0}
+.wk small{font-size:11px;font-weight:700;letter-spacing:.02em}
+.wk span{width:38px;height:38px;font-weight:700;font-size:15px;transition:transform .18s,background .2s}
+.wk .dp-pp{border:0;background:color-mix(in srgb,var(--per) 14%,transparent);color:var(--per)}
+.wk .dp-p{background:var(--per);color:#fff}
+.wk .dp-f{background:color-mix(in srgb,var(--fer) 16%,transparent);color:var(--ovu)}
+.wk .dp-o{background:var(--fer);color:#fff}
+.wk .td small{color:var(--ink)}
+.wk .td span{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.wk .td span:not([class*="dp-"]){background:var(--ink);color:var(--paper);box-shadow:none}
+.hero.pg .wk .td span{box-shadow:none}
+/* Calendar predicted days: tint instead of dashes */
+.cal button.dp-pp{border:0;background:color-mix(in srgb,var(--per) 14%,transparent);color:var(--per)}
+.legend i[style*="dashed"]{border:0!important;background:color-mix(in srgb,var(--per) 22%,transparent)}
+/* Story cards: wider, titles that don't break mid-phrase */
+.scard{width:138px;height:164px;border-width:2.5px;box-shadow:0 4px 14px rgba(90,30,70,.08)}
+.scard b{font-size:13px;line-height:1.25;padding:10px 11px;min-height:58px;text-wrap:balance;hyphens:manual}
+.scard.seen{border-color:transparent}
+/* Tactile buttons: lift on hover, press down and darken on tap */
+.btn,.qb,.chip,.ra button>span,.card,.scard,.goal,.wopt,.lrow,.ic3 span,.mini,.ib,.pill,.seg button,.tabs button,nav button,#fab,.wk span,.cal button,.mseg button,#drawer>button,.lnk[data-add],.gnav button,.mhead button,.stp button,.kick,.cb,.sw,.pa>button,.hd[data-art],.lent,.sl>button{transition:transform .16s cubic-bezier(.3,1.4,.5,1),filter .16s,background-color .2s,box-shadow .2s,color .2s}
+@media (hover:hover){
+ .btn:hover,.mini:hover,#fab:hover{filter:brightness(1.07);box-shadow:0 6px 18px color-mix(in srgb,var(--pen) 28%,transparent)}
+ .qb:hover,.card:hover,.scard:hover,.goal:hover,.wopt:hover,.lrow:hover,.ra button:hover>span,.ic3 button:hover span{transform:translateY(-2px);box-shadow:0 8px 22px rgba(90,30,70,.12)}
+ .chip:hover,.seg button:hover,.tabs button:hover,.mseg button:hover{background-color:color-mix(in srgb,var(--pen) 8%,transparent)}
+ .chip.on:hover,.seg button.on:hover{filter:brightness(1.06);background-color:var(--pen)}
+ .wk button:hover span,.cal button:hover{transform:scale(1.08)}
+}
+.btn:active,.mini:active,#fab:active{transform:scale(.95);filter:brightness(.9)}
+.qb:active,.card:active,.scard:active,.goal:active,.wopt:active,.lrow:active,.ic3 button:active span{transform:scale(.96);filter:brightness(.95)}
+.chip:active,.seg button:active,.tabs button:active,.mseg button:active,.pa>button:active,.gnav button:active,.mhead button:active,.stp button:active{transform:scale(.93);filter:brightness(.92)}
+.ra button:active>span{transform:scale(.9);filter:brightness(.92)}
+.ib:active,.pill:active{transform:scale(.88);background-color:var(--rule)}
+nav button:active{transform:scale(.92)}
+.wk button:active span,.cal button:active{transform:scale(.88)}
+.kick:active{transform:scale(.93);filter:brightness(.93)}
+.hd[data-art]:active,.lent:active,#drawer>button:active{background-color:color-mix(in srgb,var(--ink) 6%,transparent);transform:scale(.99)}
+.lnk[data-add]:active{transform:scale(.97);background-color:color-mix(in srgb,var(--pen) 14%,transparent)}
+.sw:active::after{width:30px}
+.qb,.card,.scard,.goal,.wopt,.lrow{cursor:pointer}
+/* Pressed ripple tinted by the mode colour */
+.rp{background:var(--pen);opacity:.18}
+.btn .rp,#fab .rp,.chip.on .rp{background:#fff;opacity:.3}
+@media (prefers-reduced-motion:reduce){#bg i{animation:none}}

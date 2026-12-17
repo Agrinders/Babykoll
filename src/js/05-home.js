@@ -16,7 +16,7 @@ const ico=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>
 function weekStrip(){const T=today();let h='<div class="wk">';for(let i=-3;i<=3;i++){const d=addD(T,i),dd=dOf(d),lg=D.days.d[d];h+=`<button data-log="${d}" class="${i===0?"td":""}" aria-label="${fmtDL(d)}"><small>${i===0?"Idag":WDS[(dd.getDay()+6)%7]}</small><span class="${cls(d)}">${dd.getDate()}</span></button>`}return h+"</div>"}
 function ringSVG(n,paint,mark,cl){const R=44,C=2*Math.PI*R,g=n>60?0:1.1,seg=C/n;let s="";
   for(let i=0;i<n;i++){const col=paint(i);s+=`<circle cx="50" cy="50" r="${R}" fill="none" stroke="${col[0]}" stroke-width="7" ${col[1]?'stroke-opacity="'+col[1]+'"':""} stroke-dasharray="${Math.max(.4,seg-g)} ${C}" transform="rotate(${-90+i*360/n} 50 50)"/>`}
-  if(mark!=null){const a=(-90+(mark+.5)*360/n)*Math.PI/180;s+=`<circle cx="${50+R*Math.cos(a)}" cy="${50+R*Math.sin(a)}" r="5.4" fill="var(--ink)" stroke="var(--paper)" stroke-width="2.2"/>`}
+  if(mark!=null){const a=(-90+(mark+.5)*360/n)*Math.PI/180;s+=`<circle cx="${50+R*Math.cos(a)}" cy="${50+R*Math.sin(a)}" r="4.2" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>`}
   return`<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`}
 function heroCycle(){if(!CUR)return`<div class="sheet hero"><div class="ring"><div class="in"><span class="em">🌸</span><span class="lbl">Välkommen</span><small>Logga din senaste mens så räknar jag ut resten</small></div>${ringSVG(28,()=>["var(--rule)"])}</div><div class="hbtns"><button class="btn" data-act="perStart">Mensen började</button><button class="btn out" data-sheet="setup">Fyll i uppgifter</button></div></div>`;
   const C=CUR,T=today(),n=Math.max(C.cyc,C.cd),ch=chance(T),ttc=D.cfg.mode==="ttc",toOv=diffD(T,C.ov);let lbl,big,sm,rc="";
