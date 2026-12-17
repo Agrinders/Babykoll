@@ -1,0 +1,39 @@
+<div id="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="toasts" aria-live="polite"></div><div id="scrim"></div>
+<div id="lock" hidden><div class="logo">🌸</div><b style="font:600 22px var(--hand)">Ange din PIN-kod</b><div class="dots" id="lk_d"><i></i><i></i><i></i><i></i></div><div class="pad" id="lk_p"></div><button class="lnk" id="lk_f">Glömt koden?</button></div>
+<aside id="drawer" aria-label="Meny">
+<h2>Bäbiskoll</h2><p class="sub" id="dr_sub"></p>
+<div class="sideh">Läge</div>
+<button data-sheet="mode"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0"/><path d="M12 8v4l3 2"/></svg>Byt läge</button>
+<button data-sheet="setup"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>Mina uppgifter</button>
+<div class="sideh">Premium</div>
+<button data-sheet="notif"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Påminnelser</button>
+<button data-sheet="pill"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="m9.5 8.5 5 7"/></svg>P-piller</button>
+<button data-sheet="report"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/></svg>Rapport till barnmorska/läkare</button>
+<button data-sheet="articles"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Läs om kropp &amp; hälsa</button>
+<div class="sideh">Integritet &amp; utseende</div>
+<button data-sheet="pin"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>PIN-lås</button>
+<button data-sheet="look"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" fill="currentColor"/></svg>Utseende &amp; ljud</button>
+<button data-sheet="data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>Mina data</button>
+<small>Bäbiskoll ersätter inte vård. Prognoser är uppskattningar och fungerar inte som preventivmedel.</small>
+</aside>
+<header class="top"><button class="ib" id="menu" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><h1 id="ttl">Idag</h1><button class="pill" id="modep" data-sheet="mode"></button><button class="ib" id="bell" data-sheet="notif" aria-label="Påminnelser"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="dot" id="bell_d" hidden></span></button></header>
+<main>
+<section id="h"></section>
+<section id="k" class="hide"></section>
+<section id="a" class="hide"></section>
+<section id="g" class="hide"></section>
+<section id="f" class="hide"></section>
+</main>
+<nav>
+<button data-go="h"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>Idag</span></button>
+<button data-go="k"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Kalender</span></button>
+<button data-go="a"><svg viewBox="0 0 24 24"><path d="M4 19.5h16M7 16v-5M12 16V7M17 16v-8"/></svg><span>Analys</span></button>
+<button data-go="g"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span id="nav_g">Bli gravid</span></button>
+<button data-go="f"><svg viewBox="0 0 24 24"><path d="M5 18.5V7a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 7v6.5a2.5 2.5 0 0 1-2.5 2.5H8.5z"/><path d="M9 9.5h6M9 12.5h4"/></svg><span>Fråga</span></button>
+</nav>
+<div class="ov" id="sh" role="dialog" aria-modal="true"><div class="mbox" id="sh_b"></div></div>
+<div class="ov" id="lg" role="dialog" aria-modal="true"><div class="mbox" id="lg_b"></div></div>
+<div class="ov" id="wl" role="dialog" aria-modal="true"><div class="mbox" id="wl_b"></div></div>
+<div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
+<div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
