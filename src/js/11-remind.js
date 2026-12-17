@@ -11,6 +11,7 @@ function dueNow(){const T=today(),R=D.cfg.rem,m=D.cfg.mode,out=[],now=new Date()
   if(m==="preg"){const P=pregInfo();if(P&&P.d===0&&P.w>=4&&P.w<=42)out.push(["week","Vecka "+P.w+"! 🎉","Bebisen är lika stor som "+WEEKS[P.w][0],"baby"])}
   if(R.appt&&m!=="cycle")D.preg.appts.forEach(a=>{const d=diffD(T,a.d);if(d===0||d===1)out.push(["ap"+a.id+d,(d?"Imorgon: ":"Idag: ")+a.n,a.t?"Kl "+a.t:"","info"])});
   if(m==="baby"&&R.feed&&!D.baby.run){const lf=[...D.baby.feeds].sort((a,b)=>b.t-a.t)[0];if(lf&&Date.now()-lf.t>R.feedH*36e5)out.push(["feed"+lf.id,"Det har gått "+dur(Date.now()-lf.t)+" sedan senaste måltiden","Dags att äta snart?","baby"])}
+  if(D.baby.sched&&D.baby.sched.length)out.push(...schedDue());
   return out}
 function checkRem(){if(!D.cfg.started||!$("lock").hidden)return;const T=today(),seen=lsGet("babiskoll.seen",{});let n=0;
   dueNow().forEach(([k,a,b,kind])=>{const key=T+"|"+k;if(seen[key])return;seen[key]=1;setTimeout(()=>toast(a+(b?" · "+b:""),kind,6000),400+n++*700)});
@@ -20,6 +21,7 @@ function upcoming(){const T=today(),L=[],m=D.cfg.mode;
   if((m==="cycle"||m==="ttc")&&CUR){if(CUR.next)L.push([addD(CUR.next,-2),"Mensen närmar sig","per"]);for(let i=1;i<40;i++){const d=addD(T,i),mt=MAP[d]||{},my=MAP[addD(d,-1)]||{};if(mt.f&&!my.f){L.push([d,"Fertila fönstret börjar","fer"]);break}}if(CUR.ov>T)L.push([CUR.ov,"Trolig ägglossning","fer"])}
   if(m==="preg"){const P=pregInfo();if(P){L.push([addD(P.lmp,(P.w+1)*7),"Vecka "+(P.w+1)+" börjar","baby"]);L.push([P.due,"Beräknat förlossningsdatum","baby"])}}
   if(m!=="cycle")D.preg.appts.filter(a=>a.d>=T).forEach(a=>L.push([a.d,a.n+(a.t?" kl "+a.t:""),"info"]));
+  slotsFor(T).filter(x=>!x.done&&x.t>Date.now()).slice(0,3).forEach(x=>L.push([T,x.s.n+" kl "+x.hh,"baby"]));
   return L.filter(x=>x[0]>=T).sort((a,b)=>a[0].localeCompare(b[0])).slice(0,6)}
 function sheetNotif(){const now=dueNow(),up=upcoming(),R=D.cfg.rem,m=D.cfg.mode,opts=[["soon","Mensen närmar sig","2 dagar innan",m==="cycle"||m==="ttc"],["late","Mensen är sen","",m==="cycle"||m==="ttc"],["fert","Fertila fönstret börjar","",m==="cycle"||m==="ttc"],["ovu","Ägglossningsdag","",m==="cycle"||m==="ttc"],["pill","P-piller","kl "+D.cfg.pill.time+(D.cfg.pill.on?"":" (slå på under P-piller)"),m!=="preg"],["log","Logga dagen","på kvällen om inget är loggat",m!=="baby"],["appt","Besök","dagen före och samma dag",m!=="cycle"],["feed","Måltider","när det gått "+R.feedH+" h sedan senaste",m==="baby"]].filter(x=>x[3]);
   return`<b>Påminnelser</b><p>Bäbiskoll visar påminnelser som notiser när du har appen öppen.</p>

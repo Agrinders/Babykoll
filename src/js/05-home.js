@@ -1,7 +1,7 @@
 const MODES={cycle:["Följ cykeln","🌸","Mens, symtom och prognoser"],ttc:["Bli gravid","✨","Ägglossning och fertila dagar"],preg:["Gravid","🤰","Vecka för vecka fram till BF"],baby:["Bebis","👶","Mat, blöjor och sömn"]};
 const GTAB={cycle:"Fertilitet",ttc:"Bli gravid",preg:"Graviditet",baby:"Bebis"};
-const TITLES={h:"Idag",k:"Kalender",a:"Mina trender",f:"Hälsoassistent",i:"Insikter",c:"Hemliga chattar",p:"Partner"};
-const SUBV={k:1,a:1,f:1},HASH={h:"idag",k:"kalender",a:"trender",f:"assistent",g:"verktyg",i:"insikter",c:"chattar",p:"partner"};
+const TITLES={h:"Idag",l:"Logg",k:"Kalender",a:"Mina trender",f:"Hälsoassistent",i:"Insikter",c:"Hemliga chattar",p:"Partner"};
+const SUBV={k:1,a:1,f:1},HASH={h:"idag",l:"logg",k:"kalender",a:"trender",f:"assistent",g:"verktyg",i:"insikter",c:"chattar",p:"partner"};
 let TAB="h";
 /* Pages: the bottom menu holds the main ones; calendar, trends and the assistant open on top with a back arrow. The page is kept in the address (#idag …) so the phone's back button steps back. */
 function go(t,keep,fromHash){if(!HASH[t])t="h";if(SUBV[t]&&!SUBV[TAB]&&TAB!==t)PREV=TAB;TAB=t;document.querySelectorAll("main>section").forEach(s=>{const on=s.id===t;s.classList.toggle("hide",!on);if(on&&!keep){s.classList.remove("anim");void s.offsetWidth;s.classList.add("anim")}});
@@ -10,7 +10,7 @@ function go(t,keep,fromHash){if(!HASH[t])t="h";if(SUBV[t]&&!SUBV[TAB]&&TAB!==t)P
   if(!fromHash){try{if(location.hash.slice(1)!==HASH[t])location.hash=HASH[t]}catch(e){}}
   try{sessionStorage.setItem("babiskoll.tab",t)}catch(e){}renderTab();if(!keep)scrollTo({top:0})}
 function render(){compute();applyTheme();$("nav_g").textContent=GTAB[D.cfg.mode];if(TAB==="g")$("ttl").textContent=GTAB[D.cfg.mode];$("dr_sub").textContent=MODES[D.cfg.mode][1]+" "+MODES[D.cfg.mode][0]+" · "+MODES[D.cfg.mode][2];renderTab();bellDot();chatDot()}
-function renderTab(){({h:renderHome,k:renderCal,a:renderAnalys,g:renderG,f:renderAsk,i:renderInsights,c:renderChats,p:renderPartner})[TAB]()}
+function renderTab(){({h:renderHome,k:renderCal,a:renderAnalys,g:renderG,f:renderAsk,i:renderInsights,l:renderLogg,c:renderChats,p:renderPartner})[TAB]()}
 const ico=p=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 function weekStrip(){const T=today();let h='<div class="wk">';for(let i=-3;i<=3;i++){const d=addD(T,i),dd=dOf(d),lg=D.days.d[d];h+=`<button data-log="${d}" class="${i===0?"td":""}" aria-label="${fmtDL(d)}"><small>${i===0?"Idag":WDS[(dd.getDay()+6)%7]}</small><span class="${cls(d)}">${dd.getDate()}</span></button>`}return h+"</div>"}
 function ringSVG(n,paint,mark,cl){const R=44,C=2*Math.PI*R,g=n>60?0:1.1,seg=C/n;let s="";

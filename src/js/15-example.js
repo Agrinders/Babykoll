@@ -23,4 +23,7 @@ function seedExample(){const T=today(),keep=D.cfg;D=defaults();["theme","sound",
   for(let h=166;h>0.5;h-=2.6+rnd()*.9){const t=now-h*H,k=pick(["L","R","L","R","B"]);D.baby.feeds.push(k==="B"?{id:uid(),t,type:"B",ml:pick([80,90,100])}:{id:uid(),t,type:k,min:10+Math.floor(rnd()*15)});
     D.baby.diapers.push({id:uid(),t:t+20*6e4,k:pick(["wet","wet","dirty","both"])});if(rnd()<.8)D.baby.sleeps.push({id:uid(),s:t+40*6e4,e:t+(40+60+rnd()*80)*6e4})}
   D.baby.growth=[{id:uid(),d:addD(T,-26),w:3480,l:50},{id:uid(),d:addD(T,-21),w:3390,l:0},{id:uid(),d:addD(T,-12),w:3820,l:52},{id:uid(),d:addD(T,-2),w:4250,l:54}];
+  for(let i=0;i<4;i++){D.baby.other.push({id:uid(),t:at(addD(T,-i),"09:05"),k:"med",n:"D-droppar",v:"",note:""})}
+  D.baby.other.push({id:uid(),t:now-26*H,k:"bath",note:"Gillade vattnet!"},{id:uid(),t:now-5*H,k:"pump",v:"110 ml · båda",note:""},{id:uid(),t:now-2*H,k:"tummy",v:"6 min",note:""});
+  D.baby.sched=[{id:uid(),n:"Matning",g:"feed",how:"after",times:[],every:3,from:"06:00",to:"22:00",days:[0,1,2,3,4,5,6],rem:true,on:true,mode:"baby"},{id:uid(),n:"D-droppar",g:"med",how:"times",times:["09:00"],every:3,from:"07:00",to:"21:00",days:[0,1,2,3,4,5,6],rem:true,on:true,mode:"baby"},{id:uid(),n:"Magläge",g:"tummy",how:"every",times:[],every:3,from:"08:00",to:"17:00",days:[0,1,2,3,4,5,6],rem:true,on:true,mode:"baby"},{id:uid(),n:"Läggdags",g:"sleep",how:"times",times:["19:00"],every:3,from:"07:00",to:"21:00",days:[0,1,2,3,4,5,6],rem:true,on:true,mode:"baby"}];
   KEYS.forEach(persist)}

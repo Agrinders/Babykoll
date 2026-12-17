@@ -28,7 +28,7 @@ function defaults(){return{
     theme:"auto",sound:true,click:true,toasts:true,
     goals:[],saved:[],jr:{},seenSt:"",partner:"",share:{on:false,code:"",name:"",what:{phase:true,period:true,mood:true,sym:true}}},
   days:{ts:0,d:{}},
-  baby:{ts:0,feeds:[],diapers:[],sleeps:[],growth:[],run:null},
+  baby:{ts:0,feeds:[],diapers:[],sleeps:[],growth:[],run:null,other:[],types:[],sched:[]},
   preg:{ts:0,kicks:[],cons:[],bag:BAG.map(n=>({id:uid(),n,on:false})),appts:[],w:[]}}}
 let D=defaults();
 const KEYS=["cfg","days","baby","preg"];
@@ -45,4 +45,4 @@ function cleanDay(iso){const v=D.days.d[iso];if(!v)return;Object.keys(v).forEach
 /* Premium state shared by several files (declared here because start-up uses them). */
 let ANON=lsGet("babiskoll.anon",false),UID=null,DB=null,USER=null,TTS=undefined,DL=undefined;
 let CHCOL=null,MYCH=null,CHERR=0,THR=null,PCOL=null,PUNSUB=null,PERR="",GOALS=[];
-let REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";
+let LDAY=null,SED=null,LPK="feedL",REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";
