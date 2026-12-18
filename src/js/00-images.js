@@ -19,3 +19,9 @@ const RAI={
  breastR:rai("#1F9E92",'<path class="f" d="M16 5c4.4 5 7.6 9 7.6 13.2a7.6 7.6 0 0 1-15.2 0C8.4 14 11.6 10 16 5z"/><path d="M16 5c4.4 5 7.6 9 7.6 13.2a7.6 7.6 0 0 1-15.2 0C8.4 14 11.6 10 16 5z"/><path d="M13.3 15v7M18.7 15v7M13.3 18.5h5.4" stroke-width="2.2"/>'),
  diaper:rai("#8A6FD6",'<path class="f" d="M5 9h22l-1.6 6.5A9.6 9.6 0 0 1 16 23a9.6 9.6 0 0 1-9.4-7.5z"/><path d="M5 9h22l-1.6 6.5A9.6 9.6 0 0 1 16 23a9.6 9.6 0 0 1-9.4-7.5z"/><path d="M10.5 9v3.5M21.5 9v3.5"/><circle cx="16" cy="15.5" r="1.4" fill="currentColor"/>'),
  sleep:rai("#5A6FD6",'<path class="f" d="M24.5 19.2A9.8 9.8 0 0 1 12.8 7.5a9.8 9.8 0 1 0 11.7 11.7z"/><path d="M24.5 19.2A9.8 9.8 0 0 1 12.8 7.5a9.8 9.8 0 1 0 11.7 11.7z"/><path d="M21 5.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7zM25.5 11l.5 1 1 .5-1 .5-.5 1-.5-1-1-.5 1-.5z" fill="currentColor" stroke-width="1"/>')};
+/* Logg icons: one picture per kind of entry. Breastfeeding gets a V or H badge. Own buttons keep their emoji. */
+const LIMG={feedL:"breastfeed",feedR:"breastfeed",bottle:"bottle",solid:"solid-food",diaper:"diaper",sleep:"sleep",pump:"pump",med:"medicine",bath:"bath",tummy:"tummy-time",temp:"thermometer",vit:"vitamins",water:"water",train:"training",
+  feed:"bottle",custom:"custom"};
+function lic(k,cls){const f=LIMG[k];const em=k==="custom"?"➕":k.startsWith("c:")?gInfo(k)[0]:(LACT[k]||GRP[k]||["•"])[0];
+  if(!f)return`<span class="lie ${cls||""}">${em}</span>`;
+  const b=k==="feedL"?"V":k==="feedR"?"H":"";return`<span class="lic ${cls||""}">${img("log/"+f,em,"",(LACT[k]||GRP[k]||[,""])[1])}${b?`<i>${b}</i>`:""}</span>`}
