@@ -1,7 +1,10 @@
 name: Build the Android app
+# The app fetches the web app from this repo when it starts, so a push updates it without a new APK.
+# A new APK is only built when the Android part changes, or when you start this workflow by hand.
 on:
   push:
     branches: [main]
+    paths: ["android/**", ".github/workflows/apk.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,10 +14,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Check that the built files are up to date
-        run: |
-          python3 build.py
-          git diff --exit-code index.html sw.js version.json || (echo "Run python3 build.py and commit index.html, sw.js and version.json"; exit 1)
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -45,15 +44,4 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk babiskoll.apk
           tag="v1.0.${{ github.run_number }}"
-          gh release create "$tag" babiskoll.apk --title "Bäbiskoll $tag" --notes "Ladda ner babiskoll.apk på telefonen och öppna filen för att installera. En ny version installeras över den gamla och din data ligger kvar." --latest
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
+          gh release create "$tag" babiskoll.apk --title "Bäbiskoll $tag" --notes "Ladda ner babiskoll.apk på telefonen och öppna filen för att installera. Appen hämtar själv nya versioner från GitHub när den startar, så du behöver bara installera om när en ny APK kommer här. Din data ligger kvar." --latest

@@ -20,20 +20,45 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-import androidx.webkit.WebViewAssetLoader;
-
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** Bäbiskoll: the web app bundled in the APK, shown full screen without a title bar. All data stays on the phone. */
+/**
+ * Bäbiskoll: the web app shown full screen without a title bar. All data stays on the phone.
+ *
+ * Updates come from GitHub: every start fetches index.html from the repo's main branch, so a push updates the app
+ * without a new APK. The files of the newest version are saved on the phone, and the copy built into the APK is
+ * used when there is no connection. Everything is served from one address, so the data is the same whichever
+ * copy is shown.
+ */
 public class MainActivity extends Activity {
-    private static final String HOME = "https://appassets.androidplatform.net/assets/web/index.html";
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final String BASE = "/app/";
+    private static final String HOME = "https://" + HOST + BASE + "index.html";
+    private static final String LIVE = "https://raw.githubusercontent.com/Agrinders/Babykoll/main/";
+    private static final Pattern BUILD_RE = Pattern.compile("const BUILD=\"([0-9a-z]+)\"");
+
     private WebView web;
+    private String bundledBuild = "";
+    private volatile String currentBuild = "";
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        bundledBuild = readBuild(readAsset("index.html"));
+        currentBuild = bundledBuild;
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -41,18 +66,19 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setUserAgentString(s.getUserAgentString() + " BabiskollApp/" + BuildConfigVersion());
-        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+        s.setUserAgentString(s.getUserAgentString() + " BabiskollApp/" + versionName());
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                return loader.shouldInterceptRequest(r.getUrl());
+                Uri u = r.getUrl();
+                if (!HOST.equals(u.getHost()) || u.getPath() == null || !u.getPath().startsWith(BASE)) return null;
+                return serve(u.getPath().substring(BASE.length()));
             }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                if (HOST.equals(u.getHost())) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { /* nothing can open it */ }
                 return true;
             }
@@ -61,7 +87,137 @@ public class MainActivity extends Activity {
         if (saved != null) web.restoreState(saved); else web.loadUrl(HOME);
     }
 
-    private String BuildConfigVersion() {
+    /* ---------- Files: newest from GitHub, then the saved copy, then the copy in the APK ---------- */
+
+    private WebResourceResponse serve(String path) {
+        if (path.isEmpty()) path = "index.html";
+        if (path.contains("..")) return notFound();
+        byte[] b;
+        if (path.equals("index.html") || path.equals("version.json")) {
+            b = download(path, 3500);
+            if (b != null) {
+                writeFile(new File(getFilesDir(), "live/" + path), b);
+                if (path.equals("index.html")) useBuild(readBuild(b));
+            } else {
+                b = readFile(new File(getFilesDir(), "live/" + path));
+                String cached = path.equals("index.html") && b != null ? readBuild(b) : null;
+                // A saved index.html is only used if its files were saved too or it is the APK's own version.
+                if (cached != null && !cached.equals(bundledBuild) && !new File(getFilesDir(), "live/" + cached).isDirectory()) b = null;
+                if (b != null && cached != null) useBuild(cached);
+                if (b == null) {
+                    b = readAsset(path);
+                    if (path.equals("index.html")) useBuild(bundledBuild);
+                }
+            }
+            return b == null ? notFound() : ok(path, b);
+        }
+        String build = currentBuild;
+        if (build.equals(bundledBuild)) {
+            b = readAsset(path);
+            if (b == null) b = download(path, 8000);
+        } else {
+            File f = new File(getFilesDir(), "live/" + build + "/" + path);
+            b = readFile(f);
+            if (b == null) {
+                b = download(path, 8000);
+                if (b != null) writeFile(f, b);
+            }
+            if (b == null) b = readAsset(path);
+        }
+        return b == null ? notFound() : ok(path, b);
+    }
+
+    private void useBuild(String build) {
+        if (build == null || build.isEmpty()) return;
+        currentBuild = build;
+        File live = new File(getFilesDir(), "live");
+        File[] dirs = live.listFiles();
+        if (dirs == null) return;
+        for (File d : dirs) if (d.isDirectory() && !d.getName().equals(build)) deleteTree(d);
+    }
+
+    private static String readBuild(byte[] html) {
+        if (html == null) return "";
+        Matcher m = BUILD_RE.matcher(new String(html, 0, Math.min(html.length, 400000), StandardCharsets.UTF_8));
+        return m.find() ? m.group(1) : "";
+    }
+
+    private byte[] download(String path, int timeout) {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(LIVE + path).openConnection();
+            c.setConnectTimeout(timeout);
+            c.setReadTimeout(timeout * 2);
+            c.setUseCaches(false);
+            if (c.getResponseCode() != 200) return null;
+            try (InputStream in = c.getInputStream()) { return readAll(in); }
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private byte[] readAsset(String path) {
+        try (InputStream in = getAssets().open("web/" + path)) { return readAll(in); } catch (Exception e) { return null; }
+    }
+
+    private static byte[] readFile(File f) {
+        if (!f.isFile()) return null;
+        try (InputStream in = new FileInputStream(f)) { return readAll(in); } catch (Exception e) { return null; }
+    }
+
+    private static void writeFile(File f, byte[] b) {
+        try {
+            File dir = f.getParentFile();
+            if (dir != null) dir.mkdirs();
+            File tmp = new File(f.getPath() + ".tmp");
+            try (OutputStream o = new FileOutputStream(tmp)) { o.write(b); }
+            if (!tmp.renameTo(f)) tmp.delete();
+        } catch (Exception ignored) { }
+    }
+
+    private static void deleteTree(File f) {
+        File[] k = f.listFiles();
+        if (k != null) for (File x : k) deleteTree(x);
+        f.delete();
+    }
+
+    private static byte[] readAll(InputStream in) throws java.io.IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+        return o.toByteArray();
+    }
+
+    private static final Map<String, String> MIME = new HashMap<>();
+    static {
+        MIME.put("html", "text/html"); MIME.put("js", "text/javascript"); MIME.put("css", "text/css");
+        MIME.put("json", "application/json"); MIME.put("webmanifest", "application/manifest+json");
+        MIME.put("webp", "image/webp"); MIME.put("png", "image/png"); MIME.put("jpg", "image/jpeg");
+        MIME.put("svg", "image/svg+xml"); MIME.put("woff2", "font/woff2");
+    }
+
+    private static WebResourceResponse ok(String path, byte[] b) {
+        String ext = path.substring(path.lastIndexOf('.') + 1).toLowerCase();
+        String mime = MIME.containsKey(ext) ? MIME.get(ext) : "application/octet-stream";
+        boolean text = mime.startsWith("text/") || mime.contains("json") || mime.contains("svg");
+        WebResourceResponse r = new WebResourceResponse(mime, text ? "utf-8" : null, new ByteArrayInputStream(b));
+        Map<String, String> h = new HashMap<>();
+        h.put("Cache-Control", "no-cache");
+        h.put("Access-Control-Allow-Origin", "*");
+        r.setResponseHeaders(h);
+        return r;
+    }
+
+    private static WebResourceResponse notFound() {
+        WebResourceResponse r = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+        r.setStatusCodeAndReasonPhrase(404, "Not Found");
+        return r;
+    }
+
+    private String versionName() {
         try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "1"; }
     }
 
@@ -82,8 +238,8 @@ public class MainActivity extends Activity {
                 try {
                     int c = Color.parseColor(color);
                     getWindow().setStatusBarColor(c);
-                    getWindow().getDecorView().setBackgroundColor(c);
                     View d = getWindow().getDecorView();
+                    d.setBackgroundColor(c);
                     int f = d.getSystemUiVisibility();
                     f = light ? (f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
                     if (Build.VERSION.SDK_INT >= 26) {
@@ -100,29 +256,24 @@ public class MainActivity extends Activity {
         public boolean saveFile(String name, String mime, String b64) {
             try {
                 byte[] data = Base64.decode(b64, Base64.DEFAULT);
-                Uri uri;
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.Downloads.DISPLAY_NAME, name);
                     v.put(MediaStore.Downloads.MIME_TYPE, mime);
-                    uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    final Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                     if (uri == null) return false;
                     try (OutputStream o = getContentResolver().openOutputStream(uri)) { o.write(data); }
-                } else {
-                    File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-                    File f = new File(dir, name);
-                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(data); }
-                    uri = null;
-                    runOnUiThread(() -> Toast.makeText(MainActivity.this, f.getAbsolutePath(), Toast.LENGTH_LONG).show());
-                }
-                if (uri != null) {
-                    final Uri open = uri;
                     runOnUiThread(() -> {
                         try {
-                            Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(open, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            startActivity(i);
-                        } catch (ActivityNotFoundException e) { /* saved in Downloads anyway */ }
+                            startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                        } catch (ActivityNotFoundException e) {
+                            Toast.makeText(MainActivity.this, "Sparad i Hämtade filer: " + name, Toast.LENGTH_LONG).show();
+                        }
                     });
+                } else {
+                    final File f = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), name);
+                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(data); }
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "Sparad: " + f.getAbsolutePath(), Toast.LENGTH_LONG).show());
                 }
                 return true;
             } catch (Exception e) {

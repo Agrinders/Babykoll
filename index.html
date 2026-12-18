@@ -522,7 +522,7 @@ nav button:active{transform:scale(.92)}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
-const BUILD="768fc04cd0";
+const BUILD="0e590622d6";
 "use strict";
 /* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
 const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
@@ -1705,10 +1705,10 @@ function appBack(){
   return false}
 /* New version: compare this build with the published one when the app comes back into view and every 15 minutes. */
 function checkUpdate(){if(!SOLO||!navigator.onLine)return;
-  const url=INAPP?"https://raw.githubusercontent.com/Agrinders/babiskoll/main/version.json":"version.json";
+  const url="version.json";
   fetch(url+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(!v||!v.build||v.build===BUILD||document.querySelector(".toast.upd"))return;
-    const t=toast(INAPP?"Ny version finns · Hämta den nya appen och installera den över den gamla. Din data ligger kvar.":"Ny version finns","info",15000);if(!t)return;t.classList.add("upd");
-    const b=document.createElement("button");b.className="tbtn";b.textContent=INAPP?"Hämta":"Uppdatera";b.onclick=e=>{e.stopPropagation();if(INAPP)location.href="https://github.com/Agrinders/babiskoll/releases/latest/download/babiskoll.apk";else location.reload()};t.appendChild(b)}).catch(()=>{})}
+    const t=toast("Ny version finns","info",15000);if(!t)return;t.classList.add("upd");
+    const b=document.createElement("button");b.className="tbtn";b.textContent="Uppdatera";b.onclick=e=>{e.stopPropagation();location.reload()};t.appendChild(b)}).catch(()=>{})}
 if(SOLO&&typeof BUILD!=="undefined"&&BUILD!=="dev"){setTimeout(checkUpdate,4000);setInterval(checkUpdate,15*6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()})}
 if(SOLO&&!INAPP&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* Android app: give the status bar the app's background so it blends in, in light and dark. */

@@ -36,11 +36,10 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
-// The web app is copied in at build time, so it works offline from the first start.
+// The web app is copied in at build time, so it works offline from the first start. Newer versions come from GitHub.
 tasks.register("copyWeb", Copy) {
     from("../..") { include "index.html", "manifest.webmanifest", "version.json", "assets/**" }
     into "build/webassets/web"
 }
 preBuild.dependsOn copyWeb
 
-dependencies { implementation "androidx.webkit:webkit:1.12.1" }

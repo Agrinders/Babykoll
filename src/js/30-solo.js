@@ -21,10 +21,10 @@ function appBack(){
   return false}
 /* New version: compare this build with the published one when the app comes back into view and every 15 minutes. */
 function checkUpdate(){if(!SOLO||!navigator.onLine)return;
-  const url=INAPP?"https://raw.githubusercontent.com/Agrinders/babiskoll/main/version.json":"version.json";
+  const url="version.json";
   fetch(url+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(!v||!v.build||v.build===BUILD||document.querySelector(".toast.upd"))return;
-    const t=toast(INAPP?"Ny version finns · Hämta den nya appen och installera den över den gamla. Din data ligger kvar.":"Ny version finns","info",15000);if(!t)return;t.classList.add("upd");
-    const b=document.createElement("button");b.className="tbtn";b.textContent=INAPP?"Hämta":"Uppdatera";b.onclick=e=>{e.stopPropagation();if(INAPP)location.href="https://github.com/Agrinders/babiskoll/releases/latest/download/babiskoll.apk";else location.reload()};t.appendChild(b)}).catch(()=>{})}
+    const t=toast("Ny version finns","info",15000);if(!t)return;t.classList.add("upd");
+    const b=document.createElement("button");b.className="tbtn";b.textContent="Uppdatera";b.onclick=e=>{e.stopPropagation();location.reload()};t.appendChild(b)}).catch(()=>{})}
 if(SOLO&&typeof BUILD!=="undefined"&&BUILD!=="dev"){setTimeout(checkUpdate,4000);setInterval(checkUpdate,15*6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()})}
 if(SOLO&&!INAPP&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* Android app: give the status bar the app's background so it blends in, in light and dark. */
