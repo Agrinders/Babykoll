@@ -10,6 +10,7 @@ function renderCal(){const T=today();if(!CM){const t=dOf(T);CM={y:t.getFullYear(
   let g="";for(let i=0;i<off;i++)g+="<i></i>";
   for(let d=1;d<=dim;d++){const iso=y+"-"+pad(m+1)+"-"+pad(d),v=D.days.d[iso],lg=v&&Object.keys(v).some(k=>k!=="flow"),ap=D.cfg.mode==="preg"&&D.preg.appts.some(a=>a.d===iso);
     g+=`<button data-cd="${iso}" class="${cls(iso)}${iso===T?" td":""}${EDIT?" ed":""}${iso>T?" fu":""}" ${iso===SEL&&!EDIT?'style="outline:2.5px solid var(--pen);outline-offset:1px"':""} aria-label="${fmtDL(iso)}">${d}${lg||ap?'<span class="lg"></span>':""}</button>`}
+  for(let i=off+dim;i<42;i++)g+="<i></i>";
   const s=SEL,v=D.days.d[s]||{},lines=dayLine(s),logged=[];if(v.flow)logged.push("Mens: "+FLOW[v.flow].toLowerCase());(v.sym||[]).concat(v.mood||[]).forEach(k=>logged.push(ALLSYM[k]));if(v.temp)logged.push(fmtN(v.temp,2)+" °C");if(v.ovu)logged.push("Ägglossningstest "+(v.ovu==="pos"?"+":"–"));if(v.sex&&v.sex!=="ingen")logged.push("Sex: "+SEX.find(x=>x[0]===v.sex)[1].toLowerCase());
   $("k").innerHTML=`<div class="sheet"><div class="mhead"><button data-cm="-1" aria-label="Föregående månad">‹</button><b>${MN[m]} ${y}</b><button data-cm="1" aria-label="Nästa månad">›</button></div>
   <div class="calw">${WDS.map(w=>`<span>${w}</span>`).join("")}</div><div class="cal${EDIT?" edit":""}">${g}</div>

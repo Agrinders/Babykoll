@@ -468,11 +468,14 @@ nav button:active{transform:scale(.92)}
 .lic.sm i{display:none}
 .lie{font-size:26px;line-height:1}.lie.big{font-size:40px;height:54px;display:grid;place-items:center}.lie.row{font-size:28px}.lie.sm{font-size:16px}
 .qb{gap:4px}
-.hdx.lent{grid-template-columns:38px minmax(0,1fr) auto 34px;column-gap:12px}
+.hdx.lent{grid-template-columns:50px 38px minmax(0,1fr) 34px;column-gap:10px}
+.hdx.lent .tt{font-weight:750;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lvh{display:flex;align-items:center;gap:10px}
 .sl span i{font-style:normal}
 .bav{width:96px;height:96px;margin:0 auto 4px;border-radius:50%;overflow:hidden}
 .bav img.ai{width:100%;height:100%;object-fit:cover;display:block}
+/* Fixed-size sheets */
+.mbox.fixh{height:min(calc(100dvh - 24px),720px)}
 </style>
 </head>
 <body>
@@ -519,7 +522,7 @@ nav button:active{transform:scale(.92)}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
-const BUILD="c3a20f2e49";
+const BUILD="768fc04cd0";
 "use strict";
 /* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
 const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
@@ -802,6 +805,7 @@ function renderCal(){const T=today();if(!CM){const t=dOf(T);CM={y:t.getFullYear(
   let g="";for(let i=0;i<off;i++)g+="<i></i>";
   for(let d=1;d<=dim;d++){const iso=y+"-"+pad(m+1)+"-"+pad(d),v=D.days.d[iso],lg=v&&Object.keys(v).some(k=>k!=="flow"),ap=D.cfg.mode==="preg"&&D.preg.appts.some(a=>a.d===iso);
     g+=`<button data-cd="${iso}" class="${cls(iso)}${iso===T?" td":""}${EDIT?" ed":""}${iso>T?" fu":""}" ${iso===SEL&&!EDIT?'style="outline:2.5px solid var(--pen);outline-offset:1px"':""} aria-label="${fmtDL(iso)}">${d}${lg||ap?'<span class="lg"></span>':""}</button>`}
+  for(let i=off+dim;i<42;i++)g+="<i></i>";
   const s=SEL,v=D.days.d[s]||{},lines=dayLine(s),logged=[];if(v.flow)logged.push("Mens: "+FLOW[v.flow].toLowerCase());(v.sym||[]).concat(v.mood||[]).forEach(k=>logged.push(ALLSYM[k]));if(v.temp)logged.push(fmtN(v.temp,2)+" °C");if(v.ovu)logged.push("Ägglossningstest "+(v.ovu==="pos"?"+":"–"));if(v.sex&&v.sex!=="ingen")logged.push("Sex: "+SEX.find(x=>x[0]===v.sex)[1].toLowerCase());
   $("k").innerHTML=`<div class="sheet"><div class="mhead"><button data-cm="-1" aria-label="Föregående månad">‹</button><b>${MN[m]} ${y}</b><button data-cm="1" aria-label="Nästa månad">›</button></div>
   <div class="calw">${WDS.map(w=>`<span>${w}</span>`).join("")}</div><div class="cal${EDIT?" edit":""}">${g}</div>
@@ -817,7 +821,7 @@ let LD=null;
 const drop='<path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>';
 function grp(k,list,multi,cl){const v=(D.days.d[LD]||{})[k];return`<div class="chips" data-g="${k}">${list.map(([id,n])=>`<button class="chip ${cl||""} ${multi?(v||[]).includes(id)?"on":"":v===id?"on":""}" data-lt="${k}" data-v="${id}" ${multi?"data-multi":""}>${esc(n)}</button>`).join("")}</div>`}
 function openLog(d){LD=d;paintLog();$("lg").classList.add("on")}
-function paintLog(){const d=LD,v=D.days.d[d]||{},T=today(),m=D.cfg.mode,cyc=m==="cycle"||m==="ttc",w=v.water||0;
+function paintLog(){const lb=$("lg_b");if($("lg").classList.contains("on"))lb.style.minHeight=Math.min(lb.offsetHeight,innerHeight-24)+"px";else lb.style.minHeight="";const d=LD,v=D.days.d[d]||{},T=today(),m=D.cfg.mode,cyc=m==="cycle"||m==="ttc",w=v.water||0;
   $("lg_b").innerHTML=`<div class="grab"></div><div class="gnav"><button data-ld="-1" aria-label="Föregående dag">‹</button><span>${d===T?"Idag":fmtDL(d)}</span><button data-ld="1" aria-label="Nästa dag" ${d>=T?"disabled style='opacity:.3'":""}>›</button></div>
   <div class="lsec"><span class="lbl">${ico(drop)}${m==="preg"?"Blödning":"Mens"}</span><div class="seg" data-g="flow" style="grid-auto-columns:1fr">${FLOW.map((n,i)=>`<button class="${(v.flow||0)===i?"on":""}" data-lt="flow" data-v="${i}" style="font-size:12.5px">${n.replace("Mycket kraftig","Mycket")}</button>`).join("")}</div></div>
   <div class="lsec"><span class="lbl">${ico('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 10h.01M15 10h.01"/>')}Humör</span>${grp("mood",MOOD,1,"l")}</div>
@@ -953,8 +957,13 @@ function startRun(k){const r=D.baby.run;if(r&&r.k===k){stopRun();render();return
 const CAL_I='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const dbtn=(id,v)=>`<button type="button" class="dbtn" id="${id}" value="${v||""}"><span></span>${CAL_I}</button>`;
 let SHK=null;
-function openSheet(html,k){SHK=k||"x";$("sh_b").innerHTML='<div class="grab"></div>'+html;$("sh_b").querySelectorAll(".dbtn").forEach(initDbtn);$("sh").classList.add("on");$("sh_b").scrollTop=0}
-function closeSheet(){$("sh").classList.remove("on");SHK=null}
+/* A sheet that redraws itself (arrows, tabs, chips) keeps its size: it may grow, never jump smaller. Sheets that step through
+   items with arrows (weeks, journeys) get one fixed height. */
+const FIXSH={week:1,journey:1,checker:1};
+function openSheet(html,k){const b=$("sh_b"),kk=k||"x",same=$("sh").classList.contains("on")&&SHK===kk,h=same?b.offsetHeight:0,st=same?b.scrollTop:0;
+  SHK=kk;b.innerHTML='<div class="grab"></div>'+html;b.querySelectorAll(".dbtn").forEach(initDbtn);b.classList.toggle("fixh",!!FIXSH[kk]);b.style.minHeight=same&&!FIXSH[kk]?Math.min(h,innerHeight-24)+"px":"";
+  $("sh").classList.add("on");b.scrollTop=same&&!FIXSH[kk]?st:0}
+function closeSheet(){$("sh").classList.remove("on");SHK=null;setTimeout(()=>{if(!SHK)$("sh_b").style.minHeight=""},350)}
 $("sh").addEventListener("click",e=>{if(e.target===$("sh"))closeSheet()});
 const stp=(id,v,unit)=>`<div class="stp"><button data-st="${id}" data-d="-1" aria-label="Minska">−</button><output id="${id}" data-v="${v}">${v} ${unit}</output><button data-st="${id}" data-d="1" aria-label="Öka">+</button></div>`;
 const STL={st_c:[18,45,"dagar"],st_p:[2,10,"dagar"],st_f:[1,8,"h"],st_ml:[10,300,"ml"]};
@@ -1060,7 +1069,7 @@ function dpLabel(el){const v=el.value;el.querySelector("span").textContent=v?dOf
 function initDbtn(el){dpLabel(el);el.addEventListener("click",()=>openDP(el))}
 function paintDP(){const{y,m,el}=DP,sel=el.value,T=today(),off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();$("dp_t").textContent=MN[m]+" "+y;$("dp_w").innerHTML=WDS.map(d=>`<span>${d}</span>`).join("");let h="";
   for(let i=0;i<42;i++){const d=i-off+1;if(d<1||d>dim){h+="<i></i>";continue}const iso=y+"-"+pad(m+1)+"-"+pad(d);h+=`<button type="button" data-dd="${iso}" class="${iso===sel?"s":""}${iso===T?" t":""}" aria-label="${d} ${MN[m]} ${y}"${iso===sel?' aria-pressed="true"':""}>${d}</button>`}
-  $("dp_g").innerHTML=h;$("dp_cl").classList.toggle("hide",!sel)}
+  $("dp_g").innerHTML=h;$("dp_cl").style.visibility=sel?"":"hidden"}
 function openDP(el){const n=new Date(),[y,m]=el.value?el.value.split("-").map(Number):[n.getFullYear(),n.getMonth()+1];DP={el,y,m:m-1};paintDP();$("dp").classList.add("on")}
 const closeDP=()=>{$("dp").classList.remove("on");if(DP)DP.el.focus();DP=null};
 const pickDP=v=>{if(!DP)return;DP.el.value=v;dpLabel(DP.el);DP.el.dispatchEvent(new Event("change",{bubbles:true}));closeDP()};
@@ -1536,7 +1545,7 @@ function renderLogg(){const T=today();if(!LDAY)LDAY=T;const r=D.baby.run,E=entri
   ${rows||`<p class="note" style="margin:0">${sch?"Inget schemalagt idag.":"Lägg upp egna scheman – till exempel matning var tredje timme, D-droppar varje morgon eller läggdags kl 19."}</p>`}</div>
   <div class="sheet"><div class="gnav"><button data-ld2="-1" aria-label="Föregående dag">‹</button><span>${LDAY===T?"Idag":fmtDL(LDAY)}</span><button data-ld2="1" aria-label="Nästa dag" ${LDAY>=T?"disabled style='opacity:.3'":""}>›</button></div>
   ${isBaby()?`<div class="chips" style="justify-content:center;margin-bottom:6px"><span class="tag l">${feeds} måltider</span><span class="tag">${dia} blöjor</span><span class="tag f">${fmtN(sl/36e5)} h sömn</span></div>`:""}
-  ${E.length?E.map(e=>`<div class="hdx lent" data-ent="${e.src}|${e.id}">${lic(e.k||e.g,"row")}<span><b>${esc(e.n)}</b><small>kl ${hm(e.t)}${e.note?" · "+esc(e.note):""}</small></span><span class="v">${esc(e.v)}</span>${xb(e.src,e.id)}</div>`).join(""):`<p class="note" style="margin:0">Inget loggat ${LDAY===T?"idag":"den här dagen"}.</p>`}</div>`}
+  ${E.length?E.map(e=>`<div class="hdx lent" data-ent="${e.src}|${e.id}"><b class="tt">${hm(e.t)}</b>${lic(e.k||e.g,"row")}<span><b>${esc(e.n)}</b>${e.v||e.note?`<small>${esc([e.v,e.note].filter(Boolean).join(" · "))}</small>`:""}</span>${xb(e.src,e.id)}</div>`).join(""):`<p class="note" style="margin:0">Inget loggat ${LDAY===T?"idag":"den här dagen"}.</p>`}</div>`}
 function babyDay(){const T=today(),E=entries(T),lf=lastOf("feed");return`<div class="sheet"><b class="head">Idag</b><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="tile"><span class="lbl">Måltider</span><b>${E.filter(e=>e.g==="feed").length}</b></div><div class="tile"><span class="lbl">Blöjor</span><b>${E.filter(e=>e.g==="diaper").length}</b></div><div class="tile"><span class="lbl">Senaste mat</span><b style="font-size:19px">${lf?dur(Date.now()-lf):"–"}</b></div></div><button class="btn w" data-go="l" style="margin-top:12px">Öppna loggen</button></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-la]");if(b){la(b.dataset.la);return}
   const n=e.target.closest("[data-ld2]");if(n&&!n.disabled){LDAY=addD(LDAY,+n.dataset.ld2);if(LDAY>today())LDAY=today();renderLogg();return}

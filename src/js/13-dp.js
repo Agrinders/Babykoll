@@ -4,7 +4,7 @@ function dpLabel(el){const v=el.value;el.querySelector("span").textContent=v?dOf
 function initDbtn(el){dpLabel(el);el.addEventListener("click",()=>openDP(el))}
 function paintDP(){const{y,m,el}=DP,sel=el.value,T=today(),off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();$("dp_t").textContent=MN[m]+" "+y;$("dp_w").innerHTML=WDS.map(d=>`<span>${d}</span>`).join("");let h="";
   for(let i=0;i<42;i++){const d=i-off+1;if(d<1||d>dim){h+="<i></i>";continue}const iso=y+"-"+pad(m+1)+"-"+pad(d);h+=`<button type="button" data-dd="${iso}" class="${iso===sel?"s":""}${iso===T?" t":""}" aria-label="${d} ${MN[m]} ${y}"${iso===sel?' aria-pressed="true"':""}>${d}</button>`}
-  $("dp_g").innerHTML=h;$("dp_cl").classList.toggle("hide",!sel)}
+  $("dp_g").innerHTML=h;$("dp_cl").style.visibility=sel?"":"hidden"}
 function openDP(el){const n=new Date(),[y,m]=el.value?el.value.split("-").map(Number):[n.getFullYear(),n.getMonth()+1];DP={el,y,m:m-1};paintDP();$("dp").classList.add("on")}
 const closeDP=()=>{$("dp").classList.remove("on");if(DP)DP.el.focus();DP=null};
 const pickDP=v=>{if(!DP)return;DP.el.value=v;dpLabel(DP.el);DP.el.dispatchEvent(new Event("change",{bubbles:true}));closeDP()};

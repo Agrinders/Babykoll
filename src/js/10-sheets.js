@@ -2,8 +2,13 @@
 const CAL_I='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const dbtn=(id,v)=>`<button type="button" class="dbtn" id="${id}" value="${v||""}"><span></span>${CAL_I}</button>`;
 let SHK=null;
-function openSheet(html,k){SHK=k||"x";$("sh_b").innerHTML='<div class="grab"></div>'+html;$("sh_b").querySelectorAll(".dbtn").forEach(initDbtn);$("sh").classList.add("on");$("sh_b").scrollTop=0}
-function closeSheet(){$("sh").classList.remove("on");SHK=null}
+/* A sheet that redraws itself (arrows, tabs, chips) keeps its size: it may grow, never jump smaller. Sheets that step through
+   items with arrows (weeks, journeys) get one fixed height. */
+const FIXSH={week:1,journey:1,checker:1};
+function openSheet(html,k){const b=$("sh_b"),kk=k||"x",same=$("sh").classList.contains("on")&&SHK===kk,h=same?b.offsetHeight:0,st=same?b.scrollTop:0;
+  SHK=kk;b.innerHTML='<div class="grab"></div>'+html;b.querySelectorAll(".dbtn").forEach(initDbtn);b.classList.toggle("fixh",!!FIXSH[kk]);b.style.minHeight=same&&!FIXSH[kk]?Math.min(h,innerHeight-24)+"px":"";
+  $("sh").classList.add("on");b.scrollTop=same&&!FIXSH[kk]?st:0}
+function closeSheet(){$("sh").classList.remove("on");SHK=null;setTimeout(()=>{if(!SHK)$("sh_b").style.minHeight=""},350)}
 $("sh").addEventListener("click",e=>{if(e.target===$("sh"))closeSheet()});
 const stp=(id,v,unit)=>`<div class="stp"><button data-st="${id}" data-d="-1" aria-label="Minska">−</button><output id="${id}" data-v="${v}">${v} ${unit}</output><button data-st="${id}" data-d="1" aria-label="Öka">+</button></div>`;
 const STL={st_c:[18,45,"dagar"],st_p:[2,10,"dagar"],st_f:[1,8,"h"],st_ml:[10,300,"ml"]};
