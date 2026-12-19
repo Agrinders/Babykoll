@@ -466,3 +466,11 @@ nav button:active{transform:scale(.92)}
 .bav img.ai{width:100%;height:100%;object-fit:cover;display:block}
 /* Fixed-size sheets */
 .mbox.fixh{height:min(calc(100dvh - 24px),720px)}
+/* Library and tool pictures */
+.hd .aic{width:40px;height:40px;display:grid;place-items:center;font-size:26px}
+.hd .aic .ai{width:40px;height:40px}
+.arth .logo.aic{background:var(--glass2);border:1px solid var(--rule);padding:4px}
+.arth .logo.aic .ai{width:44px;height:44px}
+.ic3 span .ai{width:74%;height:74%}
+.wopt .em .ai{width:44px;height:44px}
+.qb .em .lic{margin:0 auto}

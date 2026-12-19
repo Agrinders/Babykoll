@@ -25,3 +25,9 @@ const LIMG={feedL:"breastfeed",feedR:"breastfeed",bottle:"bottle",solid:"solid-f
 function lic(k,cls){const f=LIMG[k];const em=k==="custom"?"➕":k.startsWith("c:")?gInfo(k)[0]:(LACT[k]||GRP[k]||["•"])[0];
   if(!f)return`<span class="lie ${cls||""}">${em}</span>`;
   const b=k==="feedL"?"V":k==="feedR"?"H":"";return`<span class="lic ${cls||""}">${img("log/"+f,em,"",(LACT[k]||GRP[k]||[,""])[1])}${b?`<i>${b}</i>`:""}</span>`}
+/* Library, Symtomkollen and tool pictures. Emoji stay as fallback and in text that leaves the app. */
+const AIMG={faser:"lib/phases",fertil:"lib/fertile-window",bbt:"log/thermometer",test:"lib/test",vark:"lib/heat-pad",pms:"lib/pms",flyt:"lib/discharge",folsyra:"lib/folate",spark:"lib/footprints",vark2:"lib/stopwatch",amning:"log/breastfeed",somn:"lib/crib",
+  implant:"now/period",mat:"lib/pregnancy-food",illa:"lib/nausea",fog:"lib/pillow",forlfas:"lib/wave",sexgrav:"lib/hearts",lust:"lib/rose",endo:"lib/magnifier",ttctid:"lib/hourglass",efter:"lib/tea",feber:"log/thermometer",kolik:"lib/pacifier",smak:"lib/baby-spoon",ddrop:"lib/vitamin-d"};
+const CIMG={mensvark:"lib/heat-pad",sen:"lib/late-calendar",flyt:"lib/discharge",blod:"now/period",rorelse:"lib/footprints",preek:"lib/blood-pressure",bfeber:"log/thermometer"};
+function aic(a){return AIMG[a.id]?img(AIMG[a.id],a.em,"",""):a.em}
+function cic(c){return CIMG[c.id]?img(CIMG[c.id],c.em,"",""):c.em}
