@@ -563,7 +563,7 @@ ul.pl{margin:0 0 10px;padding-left:20px;line-height:1.45}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
-const BUILD="8c857769f1";
+const BUILD="99d317a9ba";
 "use strict";
 /* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
 const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
@@ -1885,7 +1885,7 @@ async function soloAsk(q,el){const k=apiKey();
 function sheetApikey(){const k=apiKey();return`<b>AI-svar i assistenten</b>
   <p>Med en egen API-nyckel från Anthropic svarar assistenten på dina frågor med hjälp av Claude, precis som i Claude-appen.</p>
   <ul class="pl"><li>Varje fråga kostar några öre och dras från ditt konto hos Anthropic.</li><li>Din fråga och en sammanfattning av det du loggat skickas till Anthropic när du frågar. Annars skickas inget.</li><li>Nyckeln sparas bara på den här telefonen.</li></ul>
-  <p class="note">Skapa en nyckel på console.anthropic.com → API Keys. Lägg in lite pengar under Billing.</p>
+  <p class="note">Skapa en nyckel på platform.claude.com → API keys. Köp lite krediter under Settings → Billing först.</p>
   <div class="form"><label for="ak_i">API-nyckel</label><input id="ak_i" type="password" autocomplete="off" placeholder="sk-ant-…" value="${k?"••••••••"+esc(k.slice(-4)):""}"></div>
   <div class="mact">${k?`<button class="btn out" data-act="akOff">Ta bort</button>`:`<button class="btn out" data-close>Avbryt</button>`}<button class="btn" data-act="akSave">Spara</button></div>`}
 Object.assign(ACT,{akSave(){const v=$("ak_i").value.trim();if(v.startsWith("••")){closeSheet();return}if(!/^sk-ant-/.test(v)){toast("Det ser inte ut som en API-nyckel från Anthropic","warn");return}lsSet(APIKEY_LS,v);closeSheet();if(TAB==="f")renderAsk();toast("AI-svar är på","ok")},

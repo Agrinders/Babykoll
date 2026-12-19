@@ -29,7 +29,7 @@ async function soloAsk(q,el){const k=apiKey();
 function sheetApikey(){const k=apiKey();return`<b>AI-svar i assistenten</b>
   <p>Med en egen API-nyckel från Anthropic svarar assistenten på dina frågor med hjälp av Claude, precis som i Claude-appen.</p>
   <ul class="pl"><li>Varje fråga kostar några öre och dras från ditt konto hos Anthropic.</li><li>Din fråga och en sammanfattning av det du loggat skickas till Anthropic när du frågar. Annars skickas inget.</li><li>Nyckeln sparas bara på den här telefonen.</li></ul>
-  <p class="note">Skapa en nyckel på console.anthropic.com → API Keys. Lägg in lite pengar under Billing.</p>
+  <p class="note">Skapa en nyckel på platform.claude.com → API keys. Köp lite krediter under Settings → Billing först.</p>
   <div class="form"><label for="ak_i">API-nyckel</label><input id="ak_i" type="password" autocomplete="off" placeholder="sk-ant-…" value="${k?"••••••••"+esc(k.slice(-4)):""}"></div>
   <div class="mact">${k?`<button class="btn out" data-act="akOff">Ta bort</button>`:`<button class="btn out" data-close>Avbryt</button>`}<button class="btn" data-act="akSave">Spara</button></div>`}
 Object.assign(ACT,{akSave(){const v=$("ak_i").value.trim();if(v.startsWith("••")){closeSheet();return}if(!/^sk-ant-/.test(v)){toast("Det ser inte ut som en API-nyckel från Anthropic","warn");return}lsSet(APIKEY_LS,v);closeSheet();if(TAB==="f")renderAsk();toast("AI-svar är på","ok")},
