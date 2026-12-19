@@ -6,7 +6,7 @@ let SHK=null;
    items with arrows (weeks, journeys) get one fixed height. */
 const FIXSH={week:1,journey:1,checker:1};
 function openSheet(html,k){const b=$("sh_b"),kk=k||"x",same=$("sh").classList.contains("on")&&SHK===kk,h=same?b.offsetHeight:0,st=same?b.scrollTop:0;
-  SHK=kk;b.innerHTML='<div class="grab"></div>'+html;b.querySelectorAll(".dbtn").forEach(initDbtn);b.classList.toggle("fixh",!!FIXSH[kk]);b.style.minHeight=same&&!FIXSH[kk]?Math.min(h,innerHeight-24)+"px":"";
+  SHK=kk;b.innerHTML=shTop()+html;b.querySelectorAll(".dbtn").forEach(initDbtn);b.classList.toggle("fixh",!!FIXSH[kk]);b.style.minHeight=same&&!FIXSH[kk]?Math.min(h,innerHeight-24)+"px":"";
   $("sh").classList.add("on");b.scrollTop=same&&!FIXSH[kk]?st:0}
 function closeSheet(){$("sh").classList.remove("on");SHK=null;setTimeout(()=>{if(!SHK)$("sh_b").style.minHeight=""},350)}
 $("sh").addEventListener("click",e=>{if(e.target===$("sh"))closeSheet()});

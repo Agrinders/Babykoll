@@ -484,6 +484,12 @@ nav button:active{transform:scale(.92)}
 .ic3 span .ai{width:74%;height:74%}
 .wopt .em .ai{width:44px;height:44px}
 .qb .em .lic{margin:0 auto}
+/* Close bar at the top of every sheet: stays visible while you scroll */
+.shtop{position:sticky;top:-22px;z-index:6;height:46px;margin:-22px calc(-1 * var(--pad)) 2px;padding:0 8px;display:flex;align-items:center;justify-content:flex-end;background:var(--paper);border-radius:var(--r-xl) var(--r-xl) 0 0;touch-action:none}
+.shtop .grab{position:absolute;left:50%;top:9px;transform:translateX(-50%);margin:0;width:44px}
+.shx{width:44px;height:44px;margin-top:4px;border-radius:var(--r-sm);border:0;background:rgba(120,90,110,.09);color:var(--soft);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .16s cubic-bezier(.3,1.4,.5,1),background-color .2s}
+.shx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.shx:active{transform:scale(.92);background:var(--rule)}
 </style>
 </head>
 <body>
@@ -530,7 +536,7 @@ nav button:active{transform:scale(.92)}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
-const BUILD="a94867e0e1";
+const BUILD="cfc8101acd";
 "use strict";
 /* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
 const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
@@ -836,7 +842,7 @@ const drop='<path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>';
 function grp(k,list,multi,cl){const v=(D.days.d[LD]||{})[k];return`<div class="chips" data-g="${k}">${list.map(([id,n])=>`<button class="chip ${cl||""} ${multi?(v||[]).includes(id)?"on":"":v===id?"on":""}" data-lt="${k}" data-v="${id}" ${multi?"data-multi":""}>${esc(n)}</button>`).join("")}</div>`}
 function openLog(d){LD=d;paintLog();$("lg").classList.add("on")}
 function paintLog(){const lb=$("lg_b");if($("lg").classList.contains("on"))lb.style.minHeight=Math.min(lb.offsetHeight,innerHeight-24)+"px";else lb.style.minHeight="";const d=LD,v=D.days.d[d]||{},T=today(),m=D.cfg.mode,cyc=m==="cycle"||m==="ttc",w=v.water||0;
-  $("lg_b").innerHTML=`<div class="grab"></div><div class="gnav"><button data-ld="-1" aria-label="Föregående dag">‹</button><span>${d===T?"Idag":fmtDL(d)}</span><button data-ld="1" aria-label="Nästa dag" ${d>=T?"disabled style='opacity:.3'":""}>›</button></div>
+  $("lg_b").innerHTML=`${shTop()}<div class="gnav"><button data-ld="-1" aria-label="Föregående dag">‹</button><span>${d===T?"Idag":fmtDL(d)}</span><button data-ld="1" aria-label="Nästa dag" ${d>=T?"disabled style='opacity:.3'":""}>›</button></div>
   <div class="lsec"><span class="lbl">${ico(drop)}${m==="preg"?"Blödning":"Mens"}</span><div class="seg" data-g="flow" style="grid-auto-columns:1fr">${FLOW.map((n,i)=>`<button class="${(v.flow||0)===i?"on":""}" data-lt="flow" data-v="${i}" style="font-size:12.5px">${n.replace("Mycket kraftig","Mycket")}</button>`).join("")}</div></div>
   <div class="lsec"><span class="lbl">${ico('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 10h.01M15 10h.01"/>')}Humör</span>${grp("mood",MOOD,1,"l")}</div>
   <div class="lsec"><span class="lbl">${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')}Symtom</span>${grp("sym",m==="preg"?SYM.concat(SYMP):SYM,1)}</div>
@@ -975,7 +981,7 @@ let SHK=null;
    items with arrows (weeks, journeys) get one fixed height. */
 const FIXSH={week:1,journey:1,checker:1};
 function openSheet(html,k){const b=$("sh_b"),kk=k||"x",same=$("sh").classList.contains("on")&&SHK===kk,h=same?b.offsetHeight:0,st=same?b.scrollTop:0;
-  SHK=kk;b.innerHTML='<div class="grab"></div>'+html;b.querySelectorAll(".dbtn").forEach(initDbtn);b.classList.toggle("fixh",!!FIXSH[kk]);b.style.minHeight=same&&!FIXSH[kk]?Math.min(h,innerHeight-24)+"px":"";
+  SHK=kk;b.innerHTML=shTop()+html;b.querySelectorAll(".dbtn").forEach(initDbtn);b.classList.toggle("fixh",!!FIXSH[kk]);b.style.minHeight=same&&!FIXSH[kk]?Math.min(h,innerHeight-24)+"px":"";
   $("sh").classList.add("on");b.scrollTop=same&&!FIXSH[kk]?st:0}
 function closeSheet(){$("sh").classList.remove("on");SHK=null;setTimeout(()=>{if(!SHK)$("sh_b").style.minHeight=""},350)}
 $("sh").addEventListener("click",e=>{if(e.target===$("sh"))closeSheet()});
@@ -1728,6 +1734,40 @@ if(SOLO&&!INAPP&&"serviceWorker" in navigator&&location.protocol==="https:")navi
 /* Android app: give the status bar the app's background so it blends in, in light and dark. */
 function paintBars(){if(!window.BabiskollApp||!window.BabiskollApp.setBars)return;const c=getComputedStyle(document.body).backgroundColor,m=c.match(/\d+(\.\d+)?/g);if(!m)return;const[r,g,b]=m.map(Number),hex="#"+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,"0")).join("");window.BabiskollApp.setBars(hex,(r*299+g*587+b*114)/1000>150)}
 if(INAPP){const _at=applyTheme;applyTheme=function(){_at();requestAnimationFrame(paintBars)};try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>requestAnimationFrame(paintBars))}catch(e){}}
+/* Closing what is open, made easy: a close button that stays at the top of every sheet, pull a sheet down to close it,
+   swipe the side menu away, tap outside, Esc on a keyboard, and Android's back button (appBack). */
+function shTop(){return'<div class="shtop"><i class="grab"></i><button class="shx" data-close aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'}
+document.addEventListener("click",e=>{const x=e.target.closest("[data-close]");if(!x)return;e.stopPropagation();
+  if(x.closest("#sh"))closeSheet();else if(x.closest("#lg"))closeLog();else if(x.closest("#dp"))closeDP()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&typeof appBack==="function")appBack()});
+/* Pull down: works from the top bar anywhere, and from the rest of the sheet when it is scrolled to the top. */
+function pullToClose(box,close){let y0=null,x0=0,dy=0,t0=0,drag=false;
+  const reset=()=>{box.style.transition="";box.style.transform="";box.parentElement.style.background=""};
+  box.addEventListener("touchstart",e=>{if(e.touches.length!==1){y0=null;return}
+    const top=e.target.closest(".shtop,.grab");if(!top&&(box.scrollTop>1||e.target.closest("input,textarea,select,[contenteditable],.cards,.chips,.hsc")))
+      {y0=null;return}
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();dy=0;drag=false},{passive:true});
+  box.addEventListener("touchmove",e=>{if(y0==null)return;const t=e.touches[0];dy=t.clientY-y0;
+    if(!drag){if(Math.abs(t.clientX-x0)>Math.abs(dy)+4||dy<-4){y0=null;return}if(dy>10&&box.scrollTop<=0)drag=true;else return}
+    e.preventDefault();box.style.transition="none";const d=Math.max(0,dy);box.style.transform=`translateY(${d}px)`;
+    box.parentElement.style.background=`rgba(30,8,25,${Math.max(.08,.5-d/700)})`},{passive:false});
+  const end=()=>{if(y0==null)return;y0=null;if(!drag)return;drag=false;box.style.transition="transform .22s ease-out";
+    const v=dy/Math.max(1,Date.now()-t0);
+    if(dy>110||(dy>40&&v>.55)){box.style.transform=`translateY(${innerHeight}px)`;setTimeout(()=>{close();setTimeout(reset,260)},180)}
+    else{box.style.transform="";setTimeout(reset,230)}};
+  box.addEventListener("touchend",end);box.addEventListener("touchcancel",end)}
+pullToClose($("sh_b"),()=>closeSheet());
+pullToClose($("lg_b"),()=>closeLog());
+pullToClose(document.querySelector("#dp .mbox"),()=>closeDP());
+/* Side menu: swipe it to the left. */
+(()=>{const d=$("drawer");let x0=null,y0=0,dx=0,drag=false;
+  d.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;drag=false},{passive:true});
+  d.addEventListener("touchmove",e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;
+    if(!drag){if(Math.abs(t.clientY-y0)>Math.abs(dx)){x0=null;return}if(dx<-10)drag=true;else return}
+    e.preventDefault();d.style.transition="none";d.style.transform=`translateX(${Math.min(0,dx)}px)`},{passive:false});
+  const end=()=>{if(x0==null)return;x0=null;if(!drag)return;d.style.transition="";
+    if(dx<-70){d.style.transform="";closeDrawer()}else d.style.transform=""};
+  d.addEventListener("touchend",end);d.addEventListener("touchcancel",end)})();
 /* Drawer */
 const openDrawer=()=>{$("drawer").classList.add("on");$("scrim").classList.add("on")},closeDrawer=()=>{$("drawer").classList.remove("on");$("scrim").classList.remove("on")};
 $("menu").onclick=()=>SUBV[TAB]?go(PREV):openDrawer();$("scrim").onclick=closeDrawer;

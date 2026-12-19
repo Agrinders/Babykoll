@@ -474,3 +474,9 @@ nav button:active{transform:scale(.92)}
 .ic3 span .ai{width:74%;height:74%}
 .wopt .em .ai{width:44px;height:44px}
 .qb .em .lic{margin:0 auto}
+/* Close bar at the top of every sheet: stays visible while you scroll */
+.shtop{position:sticky;top:-22px;z-index:6;height:46px;margin:-22px calc(-1 * var(--pad)) 2px;padding:0 8px;display:flex;align-items:center;justify-content:flex-end;background:var(--paper);border-radius:var(--r-xl) var(--r-xl) 0 0;touch-action:none}
+.shtop .grab{position:absolute;left:50%;top:9px;transform:translateX(-50%);margin:0;width:44px}
+.shx{width:44px;height:44px;margin-top:4px;border-radius:var(--r-sm);border:0;background:rgba(120,90,110,.09);color:var(--soft);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .16s cubic-bezier(.3,1.4,.5,1),background-color .2s}
+.shx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.shx:active{transform:scale(.92);background:var(--rule)}
