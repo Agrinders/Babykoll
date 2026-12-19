@@ -1,6 +1,8 @@
 package io.github.agrinders.babiskoll;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Intent;
@@ -80,6 +82,11 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView v, String url) {
+                if (pendingGo != null) { final String g = pendingGo; pendingGo = null; v.postDelayed(() -> goTo(g), 600); }
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (HOST.equals(u.getHost())) return false;
@@ -105,6 +112,30 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "BabiskollApp");
         if (saved != null) web.restoreState(saved); else web.loadUrl(HOME);
+        Alarms.channel(this);
+        pendingGo = getIntent().getStringExtra("go");
+    }
+
+    /* Tapping a notification opens the right page. */
+    private String pendingGo;
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String g = i.getStringExtra("go");
+        if (g != null) goTo(g);
+    }
+
+    private void goTo(String g) {
+        String safe = g.replaceAll("[^a-z]", "");
+        web.evaluateJavascript("try{go('" + safe + "')}catch(e){}", null);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        String st = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED ? "granted" : "denied";
+        web.evaluateJavascript("window.onNotifPerm&&onNotifPerm('" + st + "')", null);
     }
 
     /* ---------- Files: newest from GitHub, then the saved copy, then the copy in the APK ---------- */
@@ -261,6 +292,35 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public void setAlarms(String json) { Alarms.set(MainActivity.this, json); }
+
+        @JavascriptInterface
+        public String notifPermission() {
+            if (Build.VERSION.SDK_INT < 33) return "granted";
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return "granted";
+            return shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) ? "ask" : "unknown";
+        }
+
+        @JavascriptInterface
+        public void requestNotif() {
+            if (Build.VERSION.SDK_INT < 33) { runOnUiThread(() -> web.evaluateJavascript("window.onNotifPerm&&onNotifPerm('granted')", null)); return; }
+            runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 3));
+        }
+
+        @JavascriptInterface
+        public void testNotif() { Alarms.show(MainActivity.this, "test", "Så här ser en påminnelse ut", "Bäbiskoll påminner dig även när appen är stängd.", "h"); }
+
+        @JavascriptInterface
+        public void openNotifSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(i);
+                } catch (Exception ignored) { }
+            });
+        }
+
         @JavascriptInterface
         public void setBars(final String color, final boolean light) {
             runOnUiThread(() -> {

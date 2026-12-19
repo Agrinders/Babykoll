@@ -507,3 +507,4 @@ label.btn{display:flex;align-items:center;justify-content:center;cursor:pointer}
 .msg .ansl .ai{width:32px;height:32px;flex:none}
 .msg .ansn{display:block;margin-top:8px;color:var(--soft)}
 ul.pl{margin:0 0 10px;padding-left:20px;line-height:1.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}.row2 .btn{min-height:44px;font-size:13.5px;padding:8px 10px}

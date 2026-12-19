@@ -517,6 +517,7 @@ label.btn{display:flex;align-items:center;justify-content:center;cursor:pointer}
 .msg .ansl .ai{width:32px;height:32px;flex:none}
 .msg .ansn{display:block;margin-top:8px;color:var(--soft)}
 ul.pl{margin:0 0 10px;padding-left:20px;line-height:1.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}.row2 .btn{min-height:44px;font-size:13.5px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -563,7 +564,7 @@ ul.pl{margin:0 0 10px;padding-left:20px;line-height:1.45}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
-const BUILD="99d317a9ba";
+const BUILD="94280f0a89";
 "use strict";
 /* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
 const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
@@ -1081,7 +1082,7 @@ function upcoming(){if(D.cfg.rest)return[];const T=today(),L=[],m=D.cfg.mode;
   slotsFor(T).filter(x=>!x.done&&x.t>Date.now()).slice(0,3).forEach(x=>L.push([T,x.s.n+" kl "+x.hh,"baby"]));
   return L.filter(x=>x[0]>=T).sort((a,b)=>a[0].localeCompare(b[0])).slice(0,6)}
 function sheetNotif(){const now=dueNow(),up=upcoming(),R=D.cfg.rem,m=D.cfg.mode,opts=[["soon","Mensen närmar sig","2 dagar innan",m==="cycle"||m==="ttc"],["late","Mensen är sen","",m==="cycle"||m==="ttc"],["fert","Fertila fönstret börjar","",m==="cycle"||m==="ttc"],["ovu","Ägglossningsdag","",m==="cycle"||m==="ttc"],["pill","P-piller","kl "+D.cfg.pill.time+(D.cfg.pill.on?"":" (slå på under P-piller)"),m!=="preg"],["log","Logga dagen","på kvällen om inget är loggat",m!=="baby"],["appt","Besök","dagen före och samma dag",m!=="cycle"],["feed","Måltider","när det gått "+R.feedH+" h – bara om BVC rått dig, ammade nyfödda äter efter behov",m==="baby"]].filter(x=>x[3]);
-  return`<b>Påminnelser</b><p>Bäbiskoll visar påminnelser som notiser när du har appen öppen.</p>
+  return`<b>Påminnelser</b><p>${hasPush()?"Välj vad du vill bli påmind om. Med notiser i telefonen på kommer de även när appen är stängd.":"Bäbiskoll visar påminnelser som notiser när du har appen öppen."}</p>${pushBlock()}
   ${now.length?`<div class="lbl" style="margin-top:6px">Just nu</div>${now.map(([k,a,b,kind])=>`<div class="hd"><b>${esc(a)}</b><span class="tag ${kind==="fer"?"f":kind==="baby"?"l":""}">Nu</span>${b?`<small>${esc(b)}</small>`:""}</div>`).join("")}`:""}
   ${up.length?`<div class="lbl" style="margin-top:12px">Kommande</div>${up.map(([d,t,k])=>`<div class="hd"><b>${esc(t)}</b><span class="c">${diffD(today(),d)===0?"Idag":diffD(today(),d)===1?"Imorgon":fmtD(d,{weekday:"short",day:"numeric",month:"short"})}</span></div>`).join("")}`:""}
   <div class="lbl" style="margin-top:14px">Välj påminnelser</div>${opts.map(([k,n,s])=>`<div class="set"><span>${n}${s?`<small>${esc(s)}</small>`:""}</span><button class="sw ${R[k]?"on":""}" data-rem="${k}" aria-label="${n}"></button></div>`).join("")}
@@ -1891,6 +1892,43 @@ function sheetApikey(){const k=apiKey();return`<b>AI-svar i assistenten</b>
 Object.assign(ACT,{akSave(){const v=$("ak_i").value.trim();if(v.startsWith("••")){closeSheet();return}if(!/^sk-ant-/.test(v)){toast("Det ser inte ut som en API-nyckel från Anthropic","warn");return}lsSet(APIKEY_LS,v);closeSheet();if(TAB==="f")renderAsk();toast("AI-svar är på","ok")},
   akOff(){lsSet(APIKEY_LS,"");closeSheet();if(TAB==="f")renderAsk();toast("API-nyckeln är borttagen","del")}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-chk-open]");if(b)setTimeout(()=>{CHK=null;const t=document.querySelector(`#sh_b [data-chk="${b.dataset.chkOpen}"]`);if(t)t.click()},60)});
+/* Phone notifications in the Android app. The app works out the reminders for the coming days and hands them to the
+   phone, which shows each one at its time even when the app is closed. Nothing leaves the phone. */
+const PUSH_DAYS=7;
+const hasPush=()=>!!(window.BabiskollApp&&window.BabiskollApp.setAlarms);
+function atT(day,hhmm){const[h,m]=String(hhmm||"09:00").split(":").map(Number),d=dOf(day);d.setHours(h||0,m||0,0,0);return d.getTime()}
+function alarmPlan(){if(!D.cfg.started||D.cfg.rest||!D.cfg.push)return[];compute();
+  const T=today(),R=D.cfg.rem,m=D.cfg.mode,now=Date.now(),L=[],add=(id,t,title,body,go)=>{if(t>now+30e3&&t<now+PUSH_DAYS*864e5)L.push({id,at:t,title,body:body||"",go:go||"h"})};
+  if((m==="cycle"||m==="ttc")&&CUR&&!CUR.inPer){
+    if(R.soon&&CUR.next){add("soon2"+CUR.next,atT(addD(CUR.next,-2)),"Mensen kommer om 2 dagar","Ha skydd med dig");add("soon0"+CUR.next,atT(CUR.next),"Mensen väntas idag","Ha skydd med dig")}
+    if(R.late&&CUR.hi)add("late"+CUR.hi,atT(addD(CUR.hi,1)),"Mensen har inte kommit än","Den kan komma när som helst. Ett graviditetstest kan ge besked.");
+    if(R.fert)for(let i=0;i<PUSH_DAYS;i++){const d=addD(T,i),mt=MAP[d]||{},my=MAP[addD(d,-1)]||{};if(mt.f&&!my.f){add("fert"+d,atT(d),"Ditt fertila fönster börjar ungefär idag","","g");break}}
+    if(R.ovu&&CUR.ov)add("ovu"+CUR.ov,atT(CUR.ov),CUR.o?"Ägglossning idag":"Trolig ägglossning runt idag",m==="ttc"?"Högsta chansen att bli gravid":"Hög chans att bli gravid","g")}
+  if(D.cfg.pill.on&&R.pill&&m!=="preg")for(let i=0;i<PUSH_DAYS;i++){const d=addD(T,i);if(i===0&&(D.days.d[d]||{}).pill)continue;add("pill"+d,atT(d,D.cfg.pill.time),"Dags för p-pillret","Bocka av i appen när du tagit det")}
+  if(R.log&&m!=="baby")for(let i=0;i<PUSH_DAYS;i++){const d=addD(T,i);if(i===0&&D.days.d[d])continue;add("log"+d,atT(d,"20:30"),"Hur har dagen varit?","Logga symtom och humör","l")}
+  if(m==="preg"){const P=pregInfo();if(P)for(let w=P.w+1;w<=Math.min(42,P.w+1);w++){const d=addD(P.lmp,w*7);add("week"+w,atT(d),"Vecka "+w+" börjar",WEEKS[w]?"Bebisen är lika stor som "+WEEKS[w][0]:"","g")}
+    if(R.appt)D.preg.appts.forEach(a=>{add("apd"+a.id,atT(addD(a.d,-1),"18:00"),"Imorgon: "+a.n,a.t?"Kl "+a.t:"","g");add("ap"+a.id,a.t?atT(a.d,a.t)-90*6e4:atT(a.d,"08:00"),"Idag: "+a.n,a.t?"Kl "+a.t:"","g")})}
+  if(m==="baby"){
+    if(R.feed&&!D.baby.run){const lf=[...D.baby.feeds].sort((a,b)=>b.t-a.t)[0];if(lf)add("feed"+lf.id,lf.t+R.feedH*36e5,"Det har gått "+fmtN(R.feedH)+" timmar sedan senaste måltiden","Dags att äta snart?","l")}
+    if(typeof mySched==="function")for(let i=0;i<3;i++){const d=addD(T,i);slotsFor(d).forEach(x=>{if(x.s.rem&&!x.done)add("s"+x.s.id+d+x.hh,x.t,"Dags: "+x.s.n,"Kl "+x.hh,"l")})}
+    if(typeof mySched==="function")mySched().forEach(s=>{if(s.on&&s.rem&&s.how==="after"){const d=afterDue(s);if(d)add("a"+s.id+d,d,"Dags: "+s.n,fmtN(s.every)+" h sedan senaste","l")}})}
+  return L.sort((a,b)=>a.at-b.at).slice(0,64)}
+let PUSHT=0;
+function syncAlarms(){if(!hasPush())return;clearTimeout(PUSHT);PUSHT=setTimeout(()=>{try{window.BabiskollApp.setAlarms(JSON.stringify(alarmPlan()))}catch(e){}},400)}
+{const _p=persist;persist=function(k){const r=_p(k);syncAlarms();return r}}
+/* Turning notifications on asks Android for permission first. */
+function pushOn(){if(!hasPush())return;window.onNotifPerm=st=>{if(st==="granted"){D.cfg.push=true;persist("cfg");toast("Notiser är på · Påminnelserna kommer även när appen är stängd","ok",4500)}
+    else{D.cfg.push=false;persist("cfg");toast("Notiser är avstängda i telefonen · Slå på dem under Inställningar → Appar → Bäbiskoll","warn",6500)}if(SHK==="notif")openSheetKind("notif")};
+  window.BabiskollApp.requestNotif()}
+Object.assign(ACT,{pushToggle(){if(D.cfg.push){D.cfg.push=false;persist("cfg");if(SHK==="notif")openSheetKind("notif")}else pushOn()},
+  pushTest(){window.BabiskollApp.testNotif()},pushSettings(){window.BabiskollApp.openNotifSettings()}});
+function pushBlock(){if(!hasPush())return"";const on=!!D.cfg.push,n=on?alarmPlan().length:0;
+  return`<div class="set"><span>Notiser i telefonen<small>${on?(n?n+" påminnelser är inlagda de närmaste dagarna":"Inga påminnelser de närmaste dagarna"):"Påminnelser kommer även när appen är stängd"}</small></span><button class="sw ${on?"on":""}" data-act="pushToggle" aria-label="Notiser i telefonen"></button></div>
+  ${on?`<div class="row2"><button class="btn out" data-act="pushTest">Skicka en testnotis</button><button class="btn out" data-act="pushSettings">Telefonens inställningar</button></div>`:""}`}
+/* The first time the new app starts, ask once. */
+if(hasPush()){setTimeout(async()=>{if(D.cfg.push===undefined&&D.cfg.started&&$("lock").hidden){D.cfg.push=false;persist("cfg");
+    if(await ask("Vill du få påminnelser som notiser?","Till exempel när mensen närmar sig, p-pillret eller dina scheman. De kommer även när appen är stängd, och inget skickas från telefonen.","Ja, slå på"))pushOn()}else syncAlarms()},2500);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncAlarms()})}
 /* Drawer */
 const openDrawer=()=>{$("drawer").classList.add("on");$("scrim").classList.add("on")},closeDrawer=()=>{$("drawer").classList.remove("on");$("scrim").classList.remove("on")};
 $("menu").onclick=()=>SUBV[TAB]?go(PREV):openDrawer();$("scrim").onclick=closeDrawer;
