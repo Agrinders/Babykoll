@@ -456,7 +456,7 @@ nav button:active{transform:scale(.92)}
 .pinfo{display:flex;align-items:center;gap:14px}.pinfo .av{width:64px;height:64px;border-radius:var(--r-lg);overflow:hidden;flex:none;background:color-mix(in srgb,var(--pen) 12%,var(--paper))}
 .pinfo b{display:block;font-size:20px;letter-spacing:-.02em}.pinfo small{display:block;color:var(--soft)}.pinfo>div{flex:1;min-width:0}
 /* Standalone app: hide what needs Claude */
-.solo nav [data-go=c],.solo #drawer [data-go=f],.solo [data-go=f],.solo [data-go=c],.solo [data-go=p]{display:none!important}
+.solo nav [data-go=c],.solo [data-go=c],.solo [data-go=p]{display:none!important}
 .toast .tbtn{margin-left:auto;flex:none;align-self:center;min-height:36px;padding:6px 14px;border-radius:var(--r-sm);background:var(--pen);color:#fff;font:inherit;font-weight:700;font-size:14px;border:0}
 /* Logg icons */
 .lic{position:relative;display:inline-grid;place-items:center;flex:none;line-height:1}
@@ -511,6 +511,12 @@ html[data-pg=l] #fab{transform:scale(.4);opacity:0;pointer-events:none}
 .lgall{display:block;width:100%;text-align:center;margin:4px 0 6px;min-height:44px;font-weight:700}
 .pastebk{margin-top:14px}.pastebk summary{cursor:pointer;font-weight:700;color:var(--pen);min-height:44px;display:flex;align-items:center;justify-content:center}
 label.btn{display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* Assistant answers that point into the app */
+.msg .ansl{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--rule);background:var(--paper);font:inherit;font-weight:700;text-align:left;color:var(--ink);min-height:48px}
+.msg .ansl .ai{width:32px;height:32px;flex:none}
+.msg .ansn{display:block;margin-top:8px;color:var(--soft)}
+ul.pl{margin:0 0 10px;padding-left:20px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -557,7 +563,7 @@ label.btn{display:flex;align-items:center;justify-content:center;cursor:pointer}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
-const BUILD="bee3adee1b";
+const BUILD="8c857769f1";
 "use strict";
 /* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
 const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
@@ -1099,14 +1105,14 @@ function askCtx(){compute();const T=today(),v=D.days.d[T]||{},m=D.cfg.mode;let s
   const today_=[...(v.sym||[]),...(v.mood||[])].map(k=>ALLSYM[k]);if(today_.length)s+="Loggat idag: "+today_.join(", ")+".\n";
   return s+"\n"+reportText().split("\n").slice(3,40).join("\n")}
 const SYS=()=>`Du är Bäbiskolls hälsoassistent: varm, saklig och kunnig om mens, fertilitet, graviditet, förlossning och spädbarn. Svara på svenska, kort (högst cirka 120 ord), konkret och utan rubriker. Använd personens data nedan när det är relevant. Du ger allmän information och ställer aldrig diagnos. Vid tecken på allvar (kraftig blödning, svår smärta, feber under graviditet, minskade fosterrörelser, andningsproblem hos bebis) – säg tydligt att kontakta förlossningen, 1177 eller 112. Svensk vård: barnmorskemottagning (MVC), BVC, 1177.\n\nPersonens data:\n${askCtx()}`;
-function renderAsk(){const sg=SUGG[D.cfg.mode];$("f").innerHTML=`<div class="sheet"><div class="chat" id="chat">${CHAT.length?"":`<div class="msg a">Hej! Jag kan svara på frågor om din cykel, graviditet eller bebis – och jag ser det du loggat. Vad undrar du?</div>`}${CHAT.map(c=>`<div class="msg ${c.role==="user"?"u":"a"}">${esc(c.content)}</div>`).join("")}</div>
+function renderAsk(){const sg=SUGG[D.cfg.mode];$("f").innerHTML=`<div class="sheet"><div class="chat" id="chat">${CHAT.length?"":`<div class="msg a">${SOLO&&!apiKey()?"Hej! Skriv vad du undrar om din cykel, graviditet eller bebis, så letar jag fram det som passar i Bäbiskoll.":"Hej! Jag kan svara på frågor om din cykel, graviditet eller bebis – och jag ser det du loggat. Vad undrar du?"}</div>`}${CHAT.map(c=>`<div class="msg ${c.role==="user"?"u":"a"}">${esc(c.content)}${c.html||""}</div>`).join("")}</div>
   ${CHAT.length<2?`<div class="chips" style="margin-top:12px">${sg.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}
   <form class="ask" id="ask_f"><input id="ask_i" maxlength="400" placeholder="Skriv din fråga…" autocomplete="off"><button class="btn" aria-label="Skicka">${ASKING?"■":"➤"}</button></form>
-  <p class="disc">Svaren är allmän information och ersätter inte vården. Akut? Ring 112. Rådgivning: 1177.</p>${CHAT.length?`<button class="lnk" data-act="chatClear">Börja om</button>`:""}</div>`;
+  <p class="disc">Svaren är allmän information och ersätter inte vården. Akut? Ring 112. Rådgivning: 1177.</p>${SOLO?`<button class="lnk" data-sheet="apikey" style="display:block;margin:4px auto 0;min-height:44px">${apiKey()?"AI-svar är på · Ändra":"Få riktiga svar från AI"}</button>`:""}${CHAT.length?`<button class="lnk" data-act="chatClear">Börja om</button>`:""}</div>`;
   const c=$("chat");c.lastElementChild&&c.lastElementChild.scrollIntoView({block:"nearest"})}
 async function sendAsk(q){q=q.trim();if(!q||ASKING)return;if(SAMPLE===undefined){try{SAMPLE=typeof claude!=="undefined"?await claude.use("sample"):null}catch(e){SAMPLE=null}}
   CHAT.push({role:"user",content:q});renderAsk();const box=$("chat"),a=document.createElement("div");a.className="msg a wait";a.textContent="Tänker…";box.appendChild(a);a.scrollIntoView({block:"nearest"});
-  if(!SAMPLE){a.classList.remove("wait");a.textContent="Assistenten är bara tillgänglig när Bäbiskoll är öppen i Claude. Under menyn ☰ → Läs om kropp & hälsa finns artiklar under tiden.";CHAT.push({role:"assistant",content:a.textContent});return}
+  if(!SAMPLE){await soloAsk(q,a);ASKING=null;if(TAB==="f")renderAsk();return}
   const msgs=CHAT.map((c,i)=>i===0?{role:"user",content:SYS()+"\n\nFråga: "+c.content}:c);ASKING=new AbortController();
   try{const r=await SAMPLE(msgs,{signal:ASKING.signal,cache:false,modelTier:"quick",onText:({text})=>{if(text){a.classList.remove("wait");a.textContent=text;a.scrollIntoView({block:"nearest"})}}});a.classList.remove("wait");a.textContent=r.text;CHAT.push({role:"assistant",content:r.text})}
   catch(e){a.classList.remove("wait");const t=e&&e.code==="not_granted"?"Assistenten fick inte tillstånd att svara.":e&&e.code==="rate_limited"?"Många frågor på kort tid – vänta en stund och försök igen.":e&&e.name==="AbortError"?(e.text||a.textContent||"Avbrutet."):"Något gick fel. Försök igen.";a.textContent=(e&&e.text)||t;CHAT.push({role:"assistant",content:a.textContent})}
@@ -1374,7 +1380,7 @@ $("st_a").addEventListener("click",e=>{const b=e.target.closest("[data-sta]");if
 document.addEventListener("click",e=>{const b=e.target.closest("[data-story]");if(!b)return;const fp=b.dataset.fp;const L=fp?dailyStories(D.cfg.partner&&PSNAP?PSNAP:snapshot(),true):dailyStories(ctxNow(),false);if(fp)L._p=1;openStories(L,+b.dataset.story)});
 document.addEventListener("keydown",e=>{if($("st").hidden)return;if(e.key==="ArrowRight")stStep(1);else if(e.key==="ArrowLeft")stStep(-1);else if(e.key==="Escape")closeStories()});
 /* Insights: shortcuts, programmes, popular reading and the library with search, categories, bookmarks and read-aloud. */
-function xsheet(k,arg){return{endpreg:()=>{EPW=null;return sheetEndPreg()},week:sheetWeek,journey:()=>sheetJourney(arg),checker:sheetChecker,premium:sheetPremium,anon:sheetAnon,post:sheetPost,thread:()=>sheetThread(arg),join:sheetJoin,lval:()=>sheetLval(arg),ctype:sheetCtype,logpast:sheetLogpast,entry:()=>sheetEntry(arg),scheds:sheetScheds,schedEdit:sheetSchedEdit,evidens:sheetEvidens,quick:sheetQuick}[k]}
+function xsheet(k,arg){return{apikey:sheetApikey,endpreg:()=>{EPW=null;return sheetEndPreg()},week:sheetWeek,journey:()=>sheetJourney(arg),checker:sheetChecker,premium:sheetPremium,anon:sheetAnon,post:sheetPost,thread:()=>sheetThread(arg),join:sheetJoin,lval:()=>sheetLval(arg),ctype:sheetCtype,logpast:sheetLogpast,entry:()=>sheetEntry(arg),scheds:sheetScheds,schedEdit:sheetSchedEdit,evidens:sheetEvidens,quick:sheetQuick}[k]}
 const artFor=m=>a=>m==="cycle"?a.m==="cykel"||a.id==="fertil"||a.cat==="Sex"&&a.m!=="preg":m==="ttc"?a.m==="ttc"||a.m==="cykel":a.m===m||(m==="preg"&&(a.id==="folsyra"||a.cat==="Förlossning"));
 function icRow(L){return`<div class="ic3">${L.map(([a,em,n])=>{const[k,v,g]=a.split(":");return`<button ${k==="go"?`data-go="${v}"`:`data-sheet="${v}"${g?` data-arg="${g}"`:""}`}><span>${em}</span>${n}</button>`}).join("")}</div>`}
 function jState(j){const s=D.cfg.jr[j.id]||{done:0,last:""};return{...s,fin:s.done>=j.steps.length,open:s.done<j.steps.length&&s.last!==today()}}
@@ -1736,7 +1742,7 @@ Object.assign(ACT,{newBaby(){if(D.cfg.mode!=="baby")setMode("baby");openSheetKin
 /* Standalone app (GitHub Pages and the Android app): everything stays on this device.
    Features that need Claude (assistant, chats, partner sharing) are hidden here. */
 if(SOLO){document.documentElement.classList.add("solo");if(INAPP)document.documentElement.classList.add("inapp");
-  const _go=go;go=function(t,...a){if(t==="c"||t==="p"||t==="f")t="h";return _go(t,...a)};
+  const _go=go;go=function(t,...a){if(t==="c"||t==="p")t="h";return _go(t,...a)};
   /* Saving files: the Android app saves to Downloads; a browser downloads the file. */
   DL={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith(".ics")?"text/calendar":"text/plain"});
     if(window.BabiskollApp){const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(",")[1]);f.readAsDataURL(blob)});if(!window.BabiskollApp.saveFile(filename,blob.type||"application/octet-stream",b64))throw{code:"failed"};return}
@@ -1848,6 +1854,43 @@ Object.assign(ACT,{async saveBackup(){const name="babiskoll-"+today()+".json",da
   try{if(!DL)throw 0;await DL.save({filename:name,data});D.cfg.lastBackup=today();persist("cfg");toast("Säkerhetskopian är sparad · "+name+" i Hämtade filer","ok",5000);if(SHK==="data")openSheetKind("data")}
   catch(e){try{await navigator.clipboard.writeText(data);toast("Kunde inte spara filen · Kopian är kopierad i stället – klistra in den i en anteckning","warn",6000)}catch(_){toast("Kunde inte spara säkerhetskopian","bad")}}}});
 document.addEventListener("change",e=>{if(e.target.id!=="im_f")return;const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(String(r.result));r.readAsText(f);e.target.value=""});
+/* The assistant outside Claude. With your own Anthropic API key it answers like in Claude: the question and a summary
+   of your log go to Anthropic, only when you ask. Without a key it finds the articles and Symtomkollen topics that fit. */
+const APIKEY_LS="babiskoll.apikey",ASK_MODEL="claude-haiku-5-5";
+function apiKey(){return lsGet(APIKEY_LS,"")}
+const STOP=new Set("och att det som är för med har jag min mitt mina kan hur vad när var den det ett en på till inte om man från eller vara efter mycket också varför ska får blir".split(" "));
+function askWords(q){return q.toLowerCase().replace(/[^a-zåäöé0-9 ]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.length>5?w.slice(0,w.length-2):w)}
+function askFind(q){const W=askWords(q);if(!W.length)return{arts:[],chk:[]};
+  const sc=(t,body)=>W.reduce((n,w)=>n+(t.toLowerCase().includes(w)?3:0)+(body.toLowerCase().includes(w)?1:0),0);
+  const arts=ART.map(a=>({a,s:sc(a.t+" "+(a.cat||""),(a.b||[]).map(x=>x.join(" ")).join(" "))})).filter(x=>x.s>0).sort((x,y)=>y.s-x.s).slice(0,3).map(x=>x.a);
+  const chk=(typeof CHECK!=="undefined"?CHECK:[]).map(c=>({c,s:sc(c.t,JSON.stringify(c).slice(0,3000))})).filter(x=>x.s>1).sort((x,y)=>y.s-x.s).slice(0,1).map(x=>x.c);
+  return{arts,chk}}
+async function soloAsk(q,el){const k=apiKey();
+  if(k){try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:(ASKING=new AbortController()).signal,
+      headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:ASK_MODEL,max_tokens:700,system:SYS(),messages:CHAT.map(c=>({role:c.role,content:c.content}))})});
+      if(r.status===401||r.status===403)throw{msg:"API-nyckeln fungerar inte. Kontrollera den under \"AI-svar är på · Ändra\"."};
+      if(r.status===429)throw{msg:"Många frågor på kort tid – vänta en stund och försök igen."};
+      if(!r.ok)throw{msg:"Något gick fel hos AI-tjänsten ("+r.status+"). Försök igen."};
+      const j=await r.json(),t=(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("").trim()||"Jag fick inget svar. Försök igen.";
+      el.classList.remove("wait");el.textContent=t;CHAT.push({role:"assistant",content:t});return}
+    catch(e){if(e&&e.name==="AbortError"){CHAT.push({role:"assistant",content:"Avbrutet."});return}
+      if(e&&e.msg){CHAT.push({role:"assistant",content:e.msg});return}
+      if(!navigator.onLine){/* fall through to the offline answer */}else{CHAT.push({role:"assistant",content:"Kunde inte nå AI-tjänsten. Kontrollera uppkopplingen och försök igen."});return}}}
+  const F=askFind(q);let html="";
+  if(F.chk.length)html+=`<button class="ansl" data-sheet="checker" data-chk-open="${F.chk[0].id}">${cic(F.chk[0])}<span>Symtomkollen: ${esc(F.chk[0].t)}</span></button>`;
+  html+=F.arts.map(a=>`<button class="ansl" data-art="${a.id}">${aic(a)}<span>${esc(a.t)}</span></button>`).join("");
+  const t=html?"Det här i Bäbiskoll handlar om din fråga:":"Jag hittade inget i Bäbiskoll som passar. Prova andra ord, eller titta i biblioteket under Insikter.";
+  CHAT.push({role:"assistant",content:t+(k?"":""),html:html+(k?"":`<small class="ansn">Vill du ha egna svar? Tryck på "Få riktiga svar från AI" nedanför.</small>`)})}
+function sheetApikey(){const k=apiKey();return`<b>AI-svar i assistenten</b>
+  <p>Med en egen API-nyckel från Anthropic svarar assistenten på dina frågor med hjälp av Claude, precis som i Claude-appen.</p>
+  <ul class="pl"><li>Varje fråga kostar några öre och dras från ditt konto hos Anthropic.</li><li>Din fråga och en sammanfattning av det du loggat skickas till Anthropic när du frågar. Annars skickas inget.</li><li>Nyckeln sparas bara på den här telefonen.</li></ul>
+  <p class="note">Skapa en nyckel på console.anthropic.com → API Keys. Lägg in lite pengar under Billing.</p>
+  <div class="form"><label for="ak_i">API-nyckel</label><input id="ak_i" type="password" autocomplete="off" placeholder="sk-ant-…" value="${k?"••••••••"+esc(k.slice(-4)):""}"></div>
+  <div class="mact">${k?`<button class="btn out" data-act="akOff">Ta bort</button>`:`<button class="btn out" data-close>Avbryt</button>`}<button class="btn" data-act="akSave">Spara</button></div>`}
+Object.assign(ACT,{akSave(){const v=$("ak_i").value.trim();if(v.startsWith("••")){closeSheet();return}if(!/^sk-ant-/.test(v)){toast("Det ser inte ut som en API-nyckel från Anthropic","warn");return}lsSet(APIKEY_LS,v);closeSheet();if(TAB==="f")renderAsk();toast("AI-svar är på","ok")},
+  akOff(){lsSet(APIKEY_LS,"");closeSheet();if(TAB==="f")renderAsk();toast("API-nyckeln är borttagen","del")}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-chk-open]");if(b)setTimeout(()=>{CHK=null;const t=document.querySelector(`#sh_b [data-chk="${b.dataset.chkOpen}"]`);if(t)t.click()},60)});
 /* Drawer */
 const openDrawer=()=>{$("drawer").classList.add("on");$("scrim").classList.add("on")},closeDrawer=()=>{$("drawer").classList.remove("on");$("scrim").classList.remove("on")};
 $("menu").onclick=()=>SUBV[TAB]?go(PREV):openDrawer();$("scrim").onclick=closeDrawer;

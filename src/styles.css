@@ -446,7 +446,7 @@ nav button:active{transform:scale(.92)}
 .pinfo{display:flex;align-items:center;gap:14px}.pinfo .av{width:64px;height:64px;border-radius:var(--r-lg);overflow:hidden;flex:none;background:color-mix(in srgb,var(--pen) 12%,var(--paper))}
 .pinfo b{display:block;font-size:20px;letter-spacing:-.02em}.pinfo small{display:block;color:var(--soft)}.pinfo>div{flex:1;min-width:0}
 /* Standalone app: hide what needs Claude */
-.solo nav [data-go=c],.solo #drawer [data-go=f],.solo [data-go=f],.solo [data-go=c],.solo [data-go=p]{display:none!important}
+.solo nav [data-go=c],.solo [data-go=c],.solo [data-go=p]{display:none!important}
 .toast .tbtn{margin-left:auto;flex:none;align-self:center;min-height:36px;padding:6px 14px;border-radius:var(--r-sm);background:var(--pen);color:#fff;font:inherit;font-weight:700;font-size:14px;border:0}
 /* Logg icons */
 .lic{position:relative;display:inline-grid;place-items:center;flex:none;line-height:1}
@@ -501,3 +501,9 @@ html[data-pg=l] #fab{transform:scale(.4);opacity:0;pointer-events:none}
 .lgall{display:block;width:100%;text-align:center;margin:4px 0 6px;min-height:44px;font-weight:700}
 .pastebk{margin-top:14px}.pastebk summary{cursor:pointer;font-weight:700;color:var(--pen);min-height:44px;display:flex;align-items:center;justify-content:center}
 label.btn{display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* Assistant answers that point into the app */
+.msg .ansl{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--rule);background:var(--paper);font:inherit;font-weight:700;text-align:left;color:var(--ink);min-height:48px}
+.msg .ansl .ai{width:32px;height:32px;flex:none}
+.msg .ansn{display:block;margin-top:8px;color:var(--soft)}
+ul.pl{margin:0 0 10px;padding-left:20px;line-height:1.45}

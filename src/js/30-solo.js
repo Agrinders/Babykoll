@@ -1,7 +1,7 @@
 /* Standalone app (GitHub Pages and the Android app): everything stays on this device.
    Features that need Claude (assistant, chats, partner sharing) are hidden here. */
 if(SOLO){document.documentElement.classList.add("solo");if(INAPP)document.documentElement.classList.add("inapp");
-  const _go=go;go=function(t,...a){if(t==="c"||t==="p"||t==="f")t="h";return _go(t,...a)};
+  const _go=go;go=function(t,...a){if(t==="c"||t==="p")t="h";return _go(t,...a)};
   /* Saving files: the Android app saves to Downloads; a browser downloads the file. */
   DL={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith(".ics")?"text/calendar":"text/plain"});
     if(window.BabiskollApp){const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(",")[1]);f.readAsDataURL(blob)});if(!window.BabiskollApp.saveFile(filename,blob.type||"application/octet-stream",b64))throw{code:"failed"};return}
