@@ -490,6 +490,19 @@ nav button:active{transform:scale(.92)}
 .shx{width:44px;height:44px;margin-top:4px;border-radius:var(--r-sm);border:0;background:rgba(120,90,110,.09);color:var(--soft);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .16s cubic-bezier(.3,1.4,.5,1),background-color .2s}
 .shx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .shx:active{transform:scale(.92);background:var(--rule)}
+/* Compact notices: a slim pill that only takes the room its text needs */
+#toasts{align-items:center}
+#toasts>*{margin-bottom:6px}
+.toast{grid-template-columns:26px minmax(0,auto);gap:9px;width:fit-content;max-width:100%;min-height:0;padding:6px 14px 6px 7px;border-radius:999px}
+.toast i{width:26px;height:26px;border-radius:50%}
+.toast svg{width:15px;height:15px;stroke-width:2.3}
+.toast b{font:700 14px/1.25 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast small{font-size:12.5px;line-height:1.25;margin-top:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.toast:has(small){border-radius:var(--r-lg)}
+.toast:has(.tbtn){grid-template-columns:26px minmax(0,1fr) auto;border-radius:var(--r-lg)}
+.toast .tbtn{min-height:32px;padding:4px 12px;font-size:13px}
+.toast.warn b,.toast.bad b{white-space:normal}
+.toast.warn small,.toast.bad small{-webkit-line-clamp:4}
 </style>
 </head>
 <body>
@@ -536,7 +549,7 @@ nav button:active{transform:scale(.92)}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
-const BUILD="cfc8101acd";
+const BUILD="0a24afe32d";
 "use strict";
 /* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
 const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
@@ -645,8 +658,8 @@ function dropToast(e){if(!e||e._going)return;e._going=1;clearTimeout(e._t);const
 function toast(msg,kind,ms){if(!D.cfg.toasts&&kind!=="bad"&&kind!=="warn")return null;kind=kind||"info";const box=$("toasts"),key=kind+"|"+msg,[a,...b]=String(msg).split(" · "),e=document.createElement("div");
   e.className="toast "+kind;e.dataset.k=key;e.setAttribute("role","status");e.innerHTML=`<i><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[kind]||TICON.info}</svg></i><span><b>${esc(a)}</b>${b.length?`<small>${esc(b.join(" · "))}</small>`:""}</span>`;e.onclick=()=>dropToast(e);
   const live=()=>[...box.querySelectorAll(".toast")].filter(x=>!x._going),same=live().find(x=>x.dataset.k===key);
-  if(same){dropToast(same);box.insertBefore(e,box.querySelector(".toast"))}else{const L=live();if(L.length>=3)dropToast(L[0]);box.appendChild(e)}
-  growIn(e);chime(kind);e._t=setTimeout(()=>dropToast(e),ms||3800);return e}
+  if(same){dropToast(same);box.insertBefore(e,box.querySelector(".toast"))}else{const L=live();if(L.length>=2)dropToast(L[0]);box.appendChild(e)}
+  growIn(e);chime(kind);e._t=setTimeout(()=>dropToast(e),ms||3200);return e}
 function ask(title,text,yes){return new Promise(res=>{$("m_t").textContent=title;$("m_p").textContent=text;$("m_yes").textContent=yes||"Ja";$("modal").classList.add("on");const done=v=>{$("modal").classList.remove("on");$("m_yes").onclick=$("m_no").onclick=null;res(v)};$("m_yes").onclick=()=>done(true);$("m_no").onclick=()=>done(false)})}
 /* Cycle maths, set from the evidence review (December 2026):
    - Next period: median of your last six cycles (outliers removed relative to your own median, as in the Apple Women's Health Study),

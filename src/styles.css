@@ -480,3 +480,16 @@ nav button:active{transform:scale(.92)}
 .shx{width:44px;height:44px;margin-top:4px;border-radius:var(--r-sm);border:0;background:rgba(120,90,110,.09);color:var(--soft);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .16s cubic-bezier(.3,1.4,.5,1),background-color .2s}
 .shx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .shx:active{transform:scale(.92);background:var(--rule)}
+/* Compact notices: a slim pill that only takes the room its text needs */
+#toasts{align-items:center}
+#toasts>*{margin-bottom:6px}
+.toast{grid-template-columns:26px minmax(0,auto);gap:9px;width:fit-content;max-width:100%;min-height:0;padding:6px 14px 6px 7px;border-radius:999px}
+.toast i{width:26px;height:26px;border-radius:50%}
+.toast svg{width:15px;height:15px;stroke-width:2.3}
+.toast b{font:700 14px/1.25 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast small{font-size:12.5px;line-height:1.25;margin-top:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.toast:has(small){border-radius:var(--r-lg)}
+.toast:has(.tbtn){grid-template-columns:26px minmax(0,1fr) auto;border-radius:var(--r-lg)}
+.toast .tbtn{min-height:32px;padding:4px 12px;font-size:13px}
+.toast.warn b,.toast.bad b{white-space:normal}
+.toast.warn small,.toast.bad small{-webkit-line-clamp:4}

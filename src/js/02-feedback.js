@@ -24,6 +24,6 @@ function dropToast(e){if(!e||e._going)return;e._going=1;clearTimeout(e._t);const
 function toast(msg,kind,ms){if(!D.cfg.toasts&&kind!=="bad"&&kind!=="warn")return null;kind=kind||"info";const box=$("toasts"),key=kind+"|"+msg,[a,...b]=String(msg).split(" · "),e=document.createElement("div");
   e.className="toast "+kind;e.dataset.k=key;e.setAttribute("role","status");e.innerHTML=`<i><svg viewBox="0 0 24 24" aria-hidden="true">${TICON[kind]||TICON.info}</svg></i><span><b>${esc(a)}</b>${b.length?`<small>${esc(b.join(" · "))}</small>`:""}</span>`;e.onclick=()=>dropToast(e);
   const live=()=>[...box.querySelectorAll(".toast")].filter(x=>!x._going),same=live().find(x=>x.dataset.k===key);
-  if(same){dropToast(same);box.insertBefore(e,box.querySelector(".toast"))}else{const L=live();if(L.length>=3)dropToast(L[0]);box.appendChild(e)}
-  growIn(e);chime(kind);e._t=setTimeout(()=>dropToast(e),ms||3800);return e}
+  if(same){dropToast(same);box.insertBefore(e,box.querySelector(".toast"))}else{const L=live();if(L.length>=2)dropToast(L[0]);box.appendChild(e)}
+  growIn(e);chime(kind);e._t=setTimeout(()=>dropToast(e),ms||3200);return e}
 function ask(title,text,yes){return new Promise(res=>{$("m_t").textContent=title;$("m_p").textContent=text;$("m_yes").textContent=yes||"Ja";$("modal").classList.add("on");const done=v=>{$("modal").classList.remove("on");$("m_yes").onclick=$("m_no").onclick=null;res(v)};$("m_yes").onclick=()=>done(true);$("m_no").onclick=()=>done(false)})}
