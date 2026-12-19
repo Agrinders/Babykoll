@@ -29,7 +29,8 @@ jobs:
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/babiskoll.keystore"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/babiskoll.keystore" >> "$GITHUB_ENV"
           else
-            echo "::warning::KEYSTORE_B64 is not set, so this APK is signed with a temporary key. Add the secrets KEYSTORE_B64 and KEYSTORE_PASSWORD so every new APK can be installed over the old one."
+            echo "::error::Add the secrets KEYSTORE_B64 and KEYSTORE_PASSWORD (Settings > Secrets and variables > Actions) first. Without them every APK gets a new key and cannot be installed over the old one."
+            exit 1
           fi
       - name: Build
         working-directory: android

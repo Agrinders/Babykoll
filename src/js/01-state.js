@@ -25,7 +25,7 @@ function defaults(){return{
   cfg:{ts:0,mode:"cycle",cyc:28,per:5,due:"",bname:"",bbirth:"",started:false,example:false,
     pill:{on:false,time:"21:00"},
     rem:{soon:true,late:true,fert:true,ovu:true,pill:true,log:false,feed:false,feedH:3,appt:true},
-    theme:"auto",sound:true,click:true,toasts:true,
+    theme:"auto",sound:false,click:true,toasts:true,
     babies:[],bid:"",goals:[],saved:[],jr:{},seenSt:"",partner:"",share:{on:false,code:"",name:"",what:{phase:true,period:true,mood:true,sym:true}}},
   days:{ts:0,d:{}},
   baby:{ts:0,feeds:[],diapers:[],sleeps:[],growth:[],run:null,other:[],types:[],sched:[]},
@@ -46,4 +46,4 @@ function cleanDay(iso){const v=D.days.d[iso];if(!v)return;Object.keys(v).forEach
 const SOLO=!(typeof claude!=="undefined"&&claude&&typeof claude.use==="function"),INAPP=/BabiskollApp/.test(navigator.userAgent);
 let ANON=lsGet("babiskoll.anon",false),UID=null,DB=null,USER=null,TTS=undefined,DL=undefined;
 let CHCOL=null,MYCH=null,CHERR=0,THR=null,PCOL=null,PUNSUB=null,PERR="",GOALS=[];
-let SETUPNEW=false,LASTSEG={i:"i",c:"c"},VSEG={},LDAY=null,SED=null,LPK="feedL",REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";
+let LGALL=false,SETUPNEW=false,LASTSEG={i:"i",c:"c"},VSEG={},LDAY=null,SED=null,LPK="feedL",REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";

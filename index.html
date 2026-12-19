@@ -503,6 +503,14 @@ nav button:active{transform:scale(.92)}
 .toast .tbtn{min-height:32px;padding:4px 12px;font-size:13px}
 .toast.warn b,.toast.bad b{white-space:normal}
 .toast.warn small,.toast.bad small{-webkit-line-clamp:4}
+/* Logg already shows every log button, so the + button is not needed there */
+html[data-pg=l] #fab{transform:scale(.4);opacity:0;pointer-events:none}
+#fab{transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .18s}
+/* Shorter day log */
+#lg_b.lgc .lx{display:none}
+.lgall{display:block;width:100%;text-align:center;margin:4px 0 6px;min-height:44px;font-weight:700}
+.pastebk{margin-top:14px}.pastebk summary{cursor:pointer;font-weight:700;color:var(--pen);min-height:44px;display:flex;align-items:center;justify-content:center}
+label.btn{display:flex;align-items:center;justify-content:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -549,7 +557,7 @@ nav button:active{transform:scale(.92)}
 <div class="ov" id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="Föregående månad">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="Nästa månad">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact"><button class="btn out" id="dp_no">Avbryt</button><button class="btn out" id="dp_now">Idag</button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)">Rensa datum</button></div></div>
 <div class="ov c" id="modal" role="dialog" aria-modal="true"><div class="mbox"><b id="m_t"></b><p id="m_p"></p><div class="mact"><button class="btn out" id="m_no">Avbryt</button><button class="btn" id="m_yes">Ja</button></div></div></div>
 <script>
-const BUILD="0a24afe32d";
+const BUILD="bee3adee1b";
 "use strict";
 /* Custom illustrations (assets/). Each image keeps its emoji as fallback if the file is missing. */
 const FRUIT={4:"poppy-seed",5:"sesame-seed",6:"lentil",7:"blueberry",8:"cherry",9:"olive",10:"strawberry",11:"chestnut",12:"lime",13:"lemon",14:"peach",15:"apple",16:"avocado",17:"pear",18:"bell-pepper",19:"mango",20:"banana",21:"carrot",22:"corn",23:"grapefruit",24:"cantaloupe",25:"cauliflower",26:"lettuce",27:"broccoli",28:"eggplant",29:"butternut",30:"cabbage",31:"coconut",32:"pineapple",33:"honeydew",34:"honeydew",35:"honeydew",36:"romaine",37:"chard",38:"watermelon-small",39:"watermelon-large",40:"pumpkin",41:"pumpkin",42:"pumpkin"};
@@ -610,7 +618,7 @@ function defaults(){return{
   cfg:{ts:0,mode:"cycle",cyc:28,per:5,due:"",bname:"",bbirth:"",started:false,example:false,
     pill:{on:false,time:"21:00"},
     rem:{soon:true,late:true,fert:true,ovu:true,pill:true,log:false,feed:false,feedH:3,appt:true},
-    theme:"auto",sound:true,click:true,toasts:true,
+    theme:"auto",sound:false,click:true,toasts:true,
     babies:[],bid:"",goals:[],saved:[],jr:{},seenSt:"",partner:"",share:{on:false,code:"",name:"",what:{phase:true,period:true,mood:true,sym:true}}},
   days:{ts:0,d:{}},
   baby:{ts:0,feeds:[],diapers:[],sleeps:[],growth:[],run:null,other:[],types:[],sched:[]},
@@ -631,7 +639,7 @@ function cleanDay(iso){const v=D.days.d[iso];if(!v)return;Object.keys(v).forEach
 const SOLO=!(typeof claude!=="undefined"&&claude&&typeof claude.use==="function"),INAPP=/BabiskollApp/.test(navigator.userAgent);
 let ANON=lsGet("babiskoll.anon",false),UID=null,DB=null,USER=null,TTS=undefined,DL=undefined;
 let CHCOL=null,MYCH=null,CHERR=0,THR=null,PCOL=null,PUNSUB=null,PERR="",GOALS=[];
-let SETUPNEW=false,LASTSEG={i:"i",c:"c"},VSEG={},LDAY=null,SED=null,LPK="feedL",REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";
+let LGALL=false,SETUPNEW=false,LASTSEG={i:"i",c:"c"},VSEG={},LDAY=null,SED=null,LPK="feedL",REPM=6,PREV="h",STORY=null,CHK=null,CHATS={},CROOM="alla",PSNAP=null,PTIMER=0,LIBQ="",LIBC="";
 /* Notifications, sounds and taps work the same way as in kronkoll. */
 const TICON={save:'<path d="m5 12.5 4.5 4.5L19 7"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7"/>',
   per:'<path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>',
@@ -779,7 +787,7 @@ const TITLES={h:"Idag",l:"Logg",k:"Kalender",a:"Insikter",f:"Hälsoassistent",i:
 const NAVOF={a:"i",p:"c"},SEGS={i:[["i","Utforska"],["a","Mina trender"]],c:[["c","Chattar"],["p","Partner"]]},SUBV={k:1,f:1},HASH={h:"idag",l:"logg",k:"kalender",a:"trender",f:"assistent",g:"verktyg",i:"insikter",c:"chattar",p:"partner"};
 let TAB="h";
 /* Pages: the bottom menu holds the main ones; calendar, trends and the assistant open on top with a back arrow. The page is kept in the address (#idag …) so the phone's back button steps back. */
-function go(t,keep,fromHash){if(!HASH[t])t="h";if(SUBV[t]&&!SUBV[TAB]&&TAB!==t)PREV=TAB;TAB=t;document.querySelectorAll("main>section").forEach(s=>{const on=s.id===t;s.classList.toggle("hide",!on);if(on&&!keep){s.classList.remove("anim");void s.offsetWidth;s.classList.add("anim")}});
+function go(t,keep,fromHash){if(!HASH[t])t="h";if(SUBV[t]&&!SUBV[TAB]&&TAB!==t)PREV=TAB;TAB=t;document.documentElement.dataset.pg=t;document.querySelectorAll("main>section").forEach(s=>{const on=s.id===t;s.classList.toggle("hide",!on);if(on&&!keep){s.classList.remove("anim");void s.offsetWidth;s.classList.add("anim")}});
   document.querySelectorAll("nav [data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===(NAVOF[t]||t)));if(NAVOF[t]||SEGS[t])LASTSEG[NAVOF[t]||t]=t;$("ttl").textContent=TITLES[t]||GTAB[D.cfg.mode];
   $("menu_i").innerHTML=SUBV[t]?'<path d="M15 5l-7 7 7 7"/>':'<path d="M4 7h16M4 12h16M4 17h10"/>';$("menu").setAttribute("aria-label",SUBV[t]?"Tillbaka":"Meny");$("calb").classList.toggle("on",t==="k");
   if(!fromHash){try{if(location.hash.slice(1)!==HASH[t])location.hash=HASH[t]}catch(e){}}
@@ -793,7 +801,7 @@ function ringSVG(n,paint,mark,cl){const R=44,C=2*Math.PI*R,g=n>60?0:1.1,seg=C/n;
   for(let i=0;i<n;i++){const col=paint(i);s+=`<circle cx="50" cy="50" r="${R}" fill="none" stroke="${col[0]}" stroke-width="7" ${col[1]?'stroke-opacity="'+col[1]+'"':""} stroke-dasharray="${Math.max(.4,seg-g)} ${C}" transform="rotate(${-90+i*360/n} 50 50)"/>`}
   if(mark!=null){const a=(-90+(mark+.5)*360/n)*Math.PI/180;s+=`<circle cx="${50+R*Math.cos(a)}" cy="${50+R*Math.sin(a)}" r="4.2" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>`}
   return`<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`}
-function heroCycle(){if(!CUR)return`<div class="sheet hero"><div class="ring"><div class="in"><span class="em">🌸</span><span class="lbl">Välkommen</span><small>Logga din senaste mens så räknar jag ut resten</small></div>${ringSVG(28,()=>["var(--rule)"])}</div><div class="hbtns"><button class="btn" data-act="perStart">Mensen började</button><button class="btn out" data-sheet="setup">Fyll i uppgifter</button></div></div>`;
+function heroCycle(){if(D.cfg.rest)return`<div class="sheet" style="text-align:center"><div class="bav">${img("lib/tea","🫖")}</div><b style="font-size:20px">Du har pausat</b><p class="note">Inga prognoser eller påminnelser visas just nu. Du kan fortfarande logga i Logg.</p><button class="btn soft" data-act="unrest">Börja följa cykeln igen</button></div>`;if(!CUR)return`<div class="sheet hero"><div class="ring"><div class="in"><span class="em">🌸</span><span class="lbl">Välkommen</span><small>Logga din senaste mens så räknar jag ut resten</small></div>${ringSVG(28,()=>["var(--rule)"])}</div><div class="hbtns"><button class="btn" data-act="perStart">Mensen började</button><button class="btn out" data-sheet="setup">Fyll i uppgifter</button></div></div>`;
   const C=CUR,T=today(),n=Math.max(C.cyc,C.cd),ch=chance(T),ttc=D.cfg.mode==="ttc",toOv=diffD(T,C.ov);let lbl,big,sm,rc="";
   if(C.inPer){const p=ST.last;lbl="Mens";big="Dag "+(diffD(p.s,T)+1);sm="Logga flödet så blir prognoserna bättre";rc="per"}
   else if(C.late){lbl="Mensen är sen";big=C.late+(C.late===1?" dag":" dagar");sm=C.late>=2?"Gör gärna ett graviditetstest":"Den kan komma när som helst";rc="per"}
@@ -820,7 +828,7 @@ function heroBaby(){const A=babyAge(),B=D.baby,n=D.cfg.bname||"Bebisen";if(!A)re
 function heroToday(){const T=today(),v=D.days.d[T]||{},it=[];if(v.flow)it.push(["p","Mens: "+FLOW[v.flow].toLowerCase()]);(v.sym||[]).forEach(k=>it.push(["",ALLSYM[k]]));(v.mood||[]).forEach(k=>it.push(["l",ALLSYM[k]]));if(v.dis)it.push(["f",DIS.find(x=>x[0]===v.dis)?.[1]]);if(v.temp)it.push(["f",fmtN(v.temp,2)+" °C"]);if(v.ovu)it.push(["f","Äl-test "+(v.ovu==="pos"?"positivt":"negativt")]);if(v.preg)it.push(["l","Grav.test "+({neg:"negativt",weak:"svagt positivt",pos:"positivt"})[v.preg]]);if(v.water)it.push(["",v.water+" glas vatten"]);if(v.sleep)it.push(["",v.sleep+" h sömn"]);if(v.w)it.push(["",fmtN(v.w)+" kg"]);
   return`<div class="sheet"><b class="head">Loggat idag</b>${it.length?`<div class="chips">${it.map(([c,t])=>`<span class="chip ${c} on">${esc(t)}</span>`).join("")}</div>${v.note?`<p class="note">“${esc(v.note)}”</p>`:""}`:`<p class="note" style="margin:0">Inget loggat än. Hur mår du idag?</p>`}<button class="lnk" data-add data-log="${T}">${it.length?"Ändra dagens logg":"Logga idag"}</button></div>`}
 function pillCard(){if(!D.cfg.pill.on||D.cfg.mode==="preg")return"";const T=today(),on=!!(D.days.d[T]||{}).pill;return`<div class="sheet"><div class="set"><span>💊 P-piller<small>${on?"Taget idag":"Påminnelse kl "+D.cfg.pill.time}</small></span><button class="btn ${on?"out":""}" data-act="pill" style="min-height:40px;padding:8px 14px">${on?"Ångra":"Tagit"}</button></div></div>`}
-function renderHome(){const m=D.cfg.mode;$("h").innerHTML=(m==="preg"?heroPreg():m==="baby"?heroBaby():heroCycle())+nowCard()+storyRow()+(m==="cycle"||m==="ttc"?predictCard():"")+(m!=="baby"?heroToday():"")+pillCard()+journeyNudge()}
+function renderHome(){const m=D.cfg.mode;$("h").innerHTML=(m==="preg"?heroPreg():m==="baby"?heroBaby():heroCycle())+(D.cfg.rest?"":nowCard()+storyRow())+(!D.cfg.rest&&(m==="cycle"||m==="ttc")?predictCard():"")+(m!=="baby"?heroToday():"")+pillCard()+(D.cfg.rest?"":journeyNudge())}
 /* "Just nu och snart": reminders that are due plus the next few things coming up, so nothing hides behind the bell. */
 function nowCard(){const N=dueNow(),U=upcoming().slice(0,3),em={per:"🩸",fer:"✨",baby:"👶",warn:"⚠️",pill:"💊",info:"🔔",bad:"⚠️"};if(!N.length&&!U.length)return"";
   const w=d=>{const n=diffD(today(),d);return n===0?"Idag":n===1?"I morgon":fmtD(d,{weekday:"short",day:"numeric",month:"short"})};
@@ -852,24 +860,27 @@ document.addEventListener("click",e=>{
 /* The day log: a bottom sheet where every tap saves at once, like the lists in kronkoll. */
 let LD=null;
 const drop='<path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>';
-function grp(k,list,multi,cl){const v=(D.days.d[LD]||{})[k];return`<div class="chips" data-g="${k}">${list.map(([id,n])=>`<button class="chip ${cl||""} ${multi?(v||[]).includes(id)?"on":"":v===id?"on":""}" data-lt="${k}" data-v="${id}" ${multi?"data-multi":""}>${esc(n)}</button>`).join("")}</div>`}
+/* The day log shows the most used choices first; "Visa hela loggen" shows the rest. Anything you have picked always shows. */
+const LGTOP=8;
+function grp(k,list,multi,cl){const v=(D.days.d[LD]||{})[k],sel=id=>multi?(v||[]).includes(id):v===id;return`<div class="chips" data-g="${k}">${list.map(([id,n],i)=>`<button class="chip ${cl||""} ${sel(id)?"on":""} ${i>=LGTOP&&!sel(id)?"lx":""}" data-lt="${k}" data-v="${id}" ${multi?"data-multi":""}>${esc(n)}</button>`).join("")}</div>`}
 function openLog(d){LD=d;paintLog();$("lg").classList.add("on")}
 function paintLog(){const lb=$("lg_b");if($("lg").classList.contains("on"))lb.style.minHeight=Math.min(lb.offsetHeight,innerHeight-24)+"px";else lb.style.minHeight="";const d=LD,v=D.days.d[d]||{},T=today(),m=D.cfg.mode,cyc=m==="cycle"||m==="ttc",w=v.water||0;
   $("lg_b").innerHTML=`${shTop()}<div class="gnav"><button data-ld="-1" aria-label="Föregående dag">‹</button><span>${d===T?"Idag":fmtDL(d)}</span><button data-ld="1" aria-label="Nästa dag" ${d>=T?"disabled style='opacity:.3'":""}>›</button></div>
   <div class="lsec"><span class="lbl">${ico(drop)}${m==="preg"?"Blödning":"Mens"}</span><div class="seg" data-g="flow" style="grid-auto-columns:1fr">${FLOW.map((n,i)=>`<button class="${(v.flow||0)===i?"on":""}" data-lt="flow" data-v="${i}" style="font-size:12.5px">${n.replace("Mycket kraftig","Mycket")}</button>`).join("")}</div></div>
   <div class="lsec"><span class="lbl">${ico('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 10h.01M15 10h.01"/>')}Humör</span>${grp("mood",MOOD,1,"l")}</div>
   <div class="lsec"><span class="lbl">${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')}Symtom</span>${grp("sym",m==="preg"?SYM.concat(SYMP):SYM,1)}</div>
-  <div class="lsec"><span class="lbl">${ico('<path d="M12 5c-3 4-5 6.5-5 9a5 5 0 0 0 10 0c0-2.5-2-5-5-9z"/>')}Flytningar</span>${grp("dis",DIS,0,"f")}</div>
-  <div class="lsec"><span class="lbl">${ico('<path d="M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 4v4M12 16v4"/>')}Sex</span>${grp("sex",SEX,0,"p")}</div>
-  ${cyc?`<div class="lsec"><span class="lbl">${ico('<rect x="9" y="3" width="6" height="18" rx="2"/><path d="M9 9h6"/>')}Ägglossningstest</span><div class="seg" data-g="ovu">${[["","Inget"],["neg","Negativt"],["pos","Positivt"]].map(([k,n])=>`<button class="${(v.ovu||"")===k?"on":""}" data-lt="ovu" data-v="${k}">${n}</button>`).join("")}</div></div>
-  <div class="lsec"><span class="lbl">${ico('<rect x="9" y="3" width="6" height="18" rx="2"/><path d="M11 8v3M13 8v3"/>')}Graviditetstest</span><div class="seg" data-g="preg">${[["","Inget"],["neg","Neg."],["weak","Svagt +"],["pos","Positivt"]].map(([k,n])=>`<button class="${(v.preg||"")===k?"on":""}" data-lt="preg" data-v="${k}">${n}</button>`).join("")}</div></div>
-  <div class="lsec"><span class="lbl">${ico('<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/>')}Morgontemperatur</span><div class="inl"><input id="lg_t" inputmode="decimal" placeholder="t.ex. 36,55" value="${v.temp?fmtN(v.temp,2):""}"><span>°C</span></div></div>`:""}
+  <div class="lsec ${v.dis?"":"lx"}"><span class="lbl">${ico('<path d="M12 5c-3 4-5 6.5-5 9a5 5 0 0 0 10 0c0-2.5-2-5-5-9z"/>')}Flytningar</span>${grp("dis",DIS,0,"f")}</div>
+  <div class="lsec ${v.sex?"":"lx"}"><span class="lbl">${ico('<path d="M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 4v4M12 16v4"/>')}Sex</span>${grp("sex",SEX,0,"p")}</div>
+  ${cyc?`<div class="lsec ${(v.ovu||m==="ttc")?"":"lx"}"><span class="lbl">${ico('<rect x="9" y="3" width="6" height="18" rx="2"/><path d="M9 9h6"/>')}Ägglossningstest</span><div class="seg" data-g="ovu">${[["","Inget"],["neg","Negativt"],["pos","Positivt"]].map(([k,n])=>`<button class="${(v.ovu||"")===k?"on":""}" data-lt="ovu" data-v="${k}">${n}</button>`).join("")}</div></div>
+  <div class="lsec ${(v.preg||m==="ttc")?"":"lx"}"><span class="lbl">${ico('<rect x="9" y="3" width="6" height="18" rx="2"/><path d="M11 8v3M13 8v3"/>')}Graviditetstest</span><div class="seg" data-g="preg">${[["","Inget"],["neg","Neg."],["weak","Svagt +"],["pos","Positivt"]].map(([k,n])=>`<button class="${(v.preg||"")===k?"on":""}" data-lt="preg" data-v="${k}">${n}</button>`).join("")}</div></div>
+  <div class="lsec ${(v.temp||m==="ttc")?"":"lx"}"><span class="lbl">${ico('<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/>')}Morgontemperatur</span><div class="inl"><input id="lg_t" inputmode="decimal" placeholder="t.ex. 36,55" value="${v.temp?fmtN(v.temp,2):""}"><span>°C</span></div></div>`:""}
   ${D.cfg.pill.on&&m!=="preg"?`<div class="lsec"><div class="set"><span>💊 P-piller taget</span><button class="sw ${v.pill?"on":""}" data-lt="pill" data-v="1" aria-label="P-piller taget"></button></div></div>`:""}
-  <div class="lsec"><span class="lbl">${ico('<path d="M7 3.5h10l-1.5 17h-7z"/><path d="M7.5 8.5h9"/>')}Vatten <span style="font-weight:600;color:var(--soft)" id="lg_wn">${w} glas</span></span><div class="water" data-g="water">${Array.from({length:10},(_,i)=>`<button data-water="${i+1}" class="${i<w?"on":""}" aria-label="${i+1} glas"><svg viewBox="0 0 24 30"><path d="M3 3h18l-2.4 23.5a1.5 1.5 0 0 1-1.5 1.5H6.9a1.5 1.5 0 0 1-1.5-1.5z"/></svg></button>`).join("")}</div></div>
-  <div class="lsec"><span class="lbl">${ico('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')}Sömn</span><div class="stp"><button data-sl="-.5" aria-label="Mindre sömn">−</button><output id="lg_s">${v.sleep?fmtN(v.sleep)+" h":"–"}</output><button data-sl=".5" aria-label="Mer sömn">+</button></div></div>
-  <div class="lsec"><span class="lbl">${ico('<path d="M5 19.5h14M7 16.5 12 5l5 11.5"/>')}Vikt</span><div class="inl"><input id="lg_w" inputmode="decimal" placeholder="kg" value="${v.w?fmtN(v.w):""}"><span>kg</span></div></div>
-  <div class="lsec form"><span class="lbl">${ico('<path d="M5 19.5h4l10-10-4-4-10 10z"/>')}Anteckning</span><textarea id="lg_n" maxlength="500" placeholder="Hur mår du?">${esc(v.note||"")}</textarea></div>
-  <div class="mact"><button class="btn w" id="lg_ok">Klar</button></div>`}
+  <div class="lsec ${w?"":"lx"}"><span class="lbl">${ico('<path d="M7 3.5h10l-1.5 17h-7z"/><path d="M7.5 8.5h9"/>')}Vatten <span style="font-weight:600;color:var(--soft)" id="lg_wn">${w} glas</span></span><div class="water" data-g="water">${Array.from({length:10},(_,i)=>`<button data-water="${i+1}" class="${i<w?"on":""}" aria-label="${i+1} glas"><svg viewBox="0 0 24 30"><path d="M3 3h18l-2.4 23.5a1.5 1.5 0 0 1-1.5 1.5H6.9a1.5 1.5 0 0 1-1.5-1.5z"/></svg></button>`).join("")}</div></div>
+  <div class="lsec ${v.sleep?"":"lx"}"><span class="lbl">${ico('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')}Sömn</span><div class="stp"><button data-sl="-.5" aria-label="Mindre sömn">−</button><output id="lg_s">${v.sleep?fmtN(v.sleep)+" h":"–"}</output><button data-sl=".5" aria-label="Mer sömn">+</button></div></div>
+  <div class="lsec ${v.w?"":"lx"}"><span class="lbl">${ico('<path d="M5 19.5h14M7 16.5 12 5l5 11.5"/>')}Vikt</span><div class="inl"><input id="lg_w" inputmode="decimal" placeholder="kg" value="${v.w?fmtN(v.w):""}"><span>kg</span></div></div>
+  <div class="lsec ${v.note?"":"lx"} form"><span class="lbl">${ico('<path d="M5 19.5h4l10-10-4-4-10 10z"/>')}Anteckning</span><textarea id="lg_n" maxlength="500" placeholder="Hur mår du?">${esc(v.note||"")}</textarea></div>
+  <button class="lnk lgall" data-lgall>${LGALL?"Visa mindre":"Visa hela loggen"}</button>
+  <div class="mact"><button class="btn w" id="lg_ok">Klar</button></div>`;$("lg_b").classList.toggle("lgc",!LGALL)}
 function setLog(k,val){const v=day(LD,true);v[k]=val;cleanDay(LD);persist("days");render()}
 function closeLog(){if(!LD)return;const v=D.days.d[LD]||{},t=num($("lg_t")?.value),w=num($("lg_w").value),n=$("lg_n").value.trim(),V=day(LD,true);
   if(t!=null&&(t<34||t>42)){toast("Temperaturen ser fel ut · Ange den i °C, t.ex. 36,55","warn");return}
@@ -892,6 +903,8 @@ document.addEventListener("click",e=>{
   const n=e.target.closest("[data-ld]");if(n&&!n.disabled){const t=num($("lg_t")?.value),V=day(LD,true);if(t!=null&&t>=34&&t<=42)V.temp=t;V.w=num($("lg_w").value);V.note=$("lg_n").value.trim();cleanDay(LD);persist("days");LD=addD(LD,+n.dataset.ld);if(LD>today())LD=today();paintLog();return}
   if(e.target.id==="lg_ok")closeLog()});
 $("lg").addEventListener("click",e=>{if(e.target===$("lg"))closeLog()});
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lgall]");if(!b)return;LGALL=!LGALL;$("lg_b").classList.toggle("lgc",!LGALL);b.textContent=LGALL?"Visa mindre":"Visa hela loggen";$("lg_b").style.minHeight=""});
 /* Charts drawn as small SVGs; colours come from the theme. */
 function lineChart(pts,o={}){if(pts.length<2)return`<p class="note">${o.empty||"Logga fler dagar så visas en kurva här."}</p>`;
   const W=320,H=o.h||140,pl=34,pr=8,pt=10,pb=22,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=o.x0??Math.min(...xs),x1=o.x1??Math.max(...xs),y0=o.y0??Math.min(...ys)-(o.pad??.1),y1=o.y1??Math.max(...ys)+(o.pad??.1),
@@ -1020,7 +1033,11 @@ function sheetLook(){const t=D.cfg.theme;return`<b>Utseende &amp; ljud</b><div c
   ${[["sound","Ljud vid notiser"],["click","Klick och vibration"],["toasts","Visa notiser"]].map(([k,n])=>`<div class="set"><span>${n}</span><button class="sw ${D.cfg[k]?"on":""}" data-tog="${k}" aria-label="${n}"></button></div>`).join("")}`}
 function applyTheme(){const t=D.cfg.theme;if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t)}
 function sheetData(){return`<b>Mina data</b><p>Allt du loggar sparas privat för dig${col?" och följer med mellan dina enheter":" på den här enheten"}. Ingen annan, inte heller den som delat appen, kan läsa det. Bäbiskoll skickar inga hälsodata till annonsörer eller analysverktyg.</p>
-  <button class="btn out w" data-act="copyData">Kopiera säkerhetskopia</button><div class="form"><label for="im_t">Återställ från kopia</label><textarea id="im_t" placeholder="Klistra in en kopia här"></textarea></div><button class="btn out w" data-act="importData" style="margin-top:8px">Återställ</button>
+  <p class="note">Allt ligger bara på den här telefonen. Spara en säkerhetskopia ibland, och alltid innan du byter telefon eller installerar om appen.</p>
+  <button class="btn w" data-act="saveBackup">Spara säkerhetskopia som fil</button>
+  <label class="btn out w" style="margin-top:8px">Läs in säkerhetskopia<input type="file" id="im_f" accept=".json,application/json,text/plain" hidden></label>
+  ${D.cfg.lastBackup?`<p class="disc" style="text-align:center">Senast sparad ${fmtDL(D.cfg.lastBackup)}</p>`:""}
+  <details class="pastebk"><summary>Kopiera eller klistra in som text i stället</summary><button class="btn out w" data-act="copyData" style="margin-top:8px">Kopiera säkerhetskopia</button><div class="form"><label for="im_t">Klistra in en kopia</label><textarea id="im_t" placeholder="Klistra in en kopia här"></textarea></div><button class="btn out w" data-act="importData" style="margin-top:8px">Återställ</button></details>
   ${D.cfg.example?`<button class="btn soft w" data-act="clearEx" style="margin-top:14px">Ta bort exempeldata och börja om</button>`:""}<button class="lnk" data-act="wipe" style="width:100%;text-align:center;color:var(--bad);margin-top:12px">Radera allt</button>`}
 function sheetPin(){const has=!!lsGet("babiskoll.pin","");return`<b>PIN-lås</b><p>Lås Bäbiskoll med en fyrsiffrig kod på den här enheten, så att ingen som lånar din telefon ser vad du loggat.</p>${has?`<button class="btn out w" data-act="pinOff">Ta bort PIN-lås</button>`:`<div class="form"><label for="pn1">Ny PIN-kod</label><input id="pn1" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off"><label for="pn2">Upprepa</label><input id="pn2" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off"></div><div class="mact"><button class="btn out" data-act="close">Avbryt</button><button class="btn" data-act="pinSet">Slå på</button></div>`}`}
 function sheetArticles(){return`<b>Läs om kropp &amp; hälsa</b><div class="cards" style="flex-wrap:wrap;overflow:visible;margin-top:12px">${ART.map(a=>`<button class="card ${a.c}" data-art="${a.id}" style="width:calc(50% - 5px);height:150px"><span class="em">${aic(a)}</span><span>${esc(a.t)}</span></button>`).join("")}</div>`}
@@ -1034,7 +1051,7 @@ document.addEventListener("change",e=>{if(["su_lmp","su_due","su_ivf"].includes(
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ea]");if(b){b.parentNode.querySelectorAll("[data-ea]").forEach(x=>x.classList.toggle("on",x===b));wkHint()}if(e.target.closest("[data-st]")&&$("su_wk"))setTimeout(wkHint,0)});
 /* Reminders show as notifications when the app is open (checked on start and every minute).
    Each one shows once per day; the bell lists today's and what is coming. */
-function dueNow(){const T=today(),R=D.cfg.rem,m=D.cfg.mode,out=[],now=new Date(),hhmm=pad(now.getHours())+":"+pad(now.getMinutes());
+function dueNow(){if(D.cfg.rest)return[];const T=today(),R=D.cfg.rem,m=D.cfg.mode,out=[],now=new Date(),hhmm=pad(now.getHours())+":"+pad(now.getMinutes());
   if((m==="cycle"||m==="ttc")&&CUR){
     if(R.soon&&CUR.next&&CUR.to>=0&&CUR.to<=2&&!CUR.inPer)out.push(["soon",CUR.to===0?"Mensen väntas idag":"Mensen kommer om "+CUR.to+(CUR.to===1?" dag":" dagar"),"Ha skydd med dig","per"]);
     if(R.late&&CUR.late>=1&&CUR.late)out.push(["late","Mensen är "+CUR.late+(CUR.late===1?" dag":" dagar")+" sen",CUR.late>=2?"Ett graviditetstest kan ge besked":"Den kan komma när som helst","warn"]);
@@ -1051,7 +1068,7 @@ function checkRem(){if(!D.cfg.started||!$("lock").hidden)return;const T=today(),
   dueNow().forEach(([k,a,b,kind])=>{const key=T+"|"+k;if(seen[key])return;seen[key]=1;setTimeout(()=>toast(a+(b?" · "+b:""),kind,6000),400+n++*700)});
   Object.keys(seen).forEach(k=>{if(k.slice(0,10)<addD(T,-3))delete seen[k]});lsSet("babiskoll.seen",seen);bellDot()}
 function bellDot(){$("bell_d").hidden=!dueNow().length}
-function upcoming(){const T=today(),L=[],m=D.cfg.mode;
+function upcoming(){if(D.cfg.rest)return[];const T=today(),L=[],m=D.cfg.mode;
   if((m==="cycle"||m==="ttc")&&CUR){if(CUR.next)L.push([addD(CUR.next,-2),"Mensen närmar sig","per"]);for(let i=1;i<40;i++){const d=addD(T,i),mt=MAP[d]||{},my=MAP[addD(d,-1)]||{};if(mt.f&&!my.f){L.push([d,"Fertila fönstret börjar","fer"]);break}}if(CUR.ov>T)L.push([CUR.ov,"Trolig ägglossning","fer"])}
   if(m==="preg"){const P=pregInfo();if(P){L.push([addD(P.lmp,(P.w+1)*7),"Vecka "+(P.w+1)+" börjar","baby"]);L.push([P.due,"Beräknat förlossningsdatum","baby"])}}
   if(m==="preg")D.preg.appts.filter(a=>a.d>=T).forEach(a=>L.push([a.d,a.n+(a.t?" kl "+a.t:""),"info"]));
@@ -1148,7 +1165,8 @@ const ACT={
   savePill(){const t=$("pl_t");if(t&&t.value)D.cfg.pill.time=t.value;persist("cfg");closeSheet();if(D.cfg.pill.on)toast("P-pillerpåminnelse kl "+D.cfg.pill.time,"pill");render()},
   async copyRep(){try{await navigator.clipboard.writeText(reportText());toast("Rapporten är kopierad · Klistra in i ett mejl eller meddelande","ok")}catch(e){const r=document.createRange();r.selectNodeContents($("rep"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Markerad · Kopiera med telefonens meny","info")}},
   async copyData(){try{await navigator.clipboard.writeText(JSON.stringify(D));toast("Kopia kopierad · Spara den på ett säkert ställe","ok")}catch(e){toast("Kunde inte kopiera","bad")}},
-  importData(){try{const v=JSON.parse($("im_t").value),def=defaults();if(!v||!v.cfg||!v.days)throw 0;KEYS.forEach(k=>{if(v[k]){D[k]=merge(def[k],v[k]);persist(k)}});closeSheet();render();toast("Återställt","ok")}catch(e){toast("Det där ser inte ut som en kopia från Bäbiskoll","bad")}},
+  importData(){importText($("im_t").value)},
+  _importOld(){try{const v=JSON.parse($("im_t").value),def=defaults();if(!v||!v.cfg||!v.days)throw 0;KEYS.forEach(k=>{if(v[k]){D[k]=merge(def[k],v[k]);persist(k)}});closeSheet();render();toast("Återställt","ok")}catch(e){toast("Det där ser inte ut som en kopia från Bäbiskoll","bad")}},
   async clearEx(){if(!await ask("Börja om?","Exempeldatan tas bort så att du kan börja logga på riktigt.","Ta bort"))return;wipeAll(true)},
   async wipe(){if(!await ask("Radera allt?","Alla loggar, inställningar och listor raderas. Det går inte att ångra.","Radera"))return;wipeAll(false)},
   pinSet(){const a=$("pn1").value,b=$("pn2").value;if(!/^\d{4}$/.test(a)){toast("Koden ska vara fyra siffror","warn");return}if(a!==b){toast("Koderna är inte lika","warn");return}lsSet("babiskoll.pin",hashPin(a));closeSheet();toast("PIN-lås påslaget · Gäller på den här enheten","ok")},
@@ -1356,7 +1374,7 @@ $("st_a").addEventListener("click",e=>{const b=e.target.closest("[data-sta]");if
 document.addEventListener("click",e=>{const b=e.target.closest("[data-story]");if(!b)return;const fp=b.dataset.fp;const L=fp?dailyStories(D.cfg.partner&&PSNAP?PSNAP:snapshot(),true):dailyStories(ctxNow(),false);if(fp)L._p=1;openStories(L,+b.dataset.story)});
 document.addEventListener("keydown",e=>{if($("st").hidden)return;if(e.key==="ArrowRight")stStep(1);else if(e.key==="ArrowLeft")stStep(-1);else if(e.key==="Escape")closeStories()});
 /* Insights: shortcuts, programmes, popular reading and the library with search, categories, bookmarks and read-aloud. */
-function xsheet(k,arg){return{week:sheetWeek,journey:()=>sheetJourney(arg),checker:sheetChecker,premium:sheetPremium,anon:sheetAnon,post:sheetPost,thread:()=>sheetThread(arg),join:sheetJoin,lval:()=>sheetLval(arg),ctype:sheetCtype,logpast:sheetLogpast,entry:()=>sheetEntry(arg),scheds:sheetScheds,schedEdit:sheetSchedEdit,evidens:sheetEvidens,quick:sheetQuick}[k]}
+function xsheet(k,arg){return{endpreg:()=>{EPW=null;return sheetEndPreg()},week:sheetWeek,journey:()=>sheetJourney(arg),checker:sheetChecker,premium:sheetPremium,anon:sheetAnon,post:sheetPost,thread:()=>sheetThread(arg),join:sheetJoin,lval:()=>sheetLval(arg),ctype:sheetCtype,logpast:sheetLogpast,entry:()=>sheetEntry(arg),scheds:sheetScheds,schedEdit:sheetSchedEdit,evidens:sheetEvidens,quick:sheetQuick}[k]}
 const artFor=m=>a=>m==="cycle"?a.m==="cykel"||a.id==="fertil"||a.cat==="Sex"&&a.m!=="preg":m==="ttc"?a.m==="ttc"||a.m==="cykel":a.m===m||(m==="preg"&&(a.id==="folsyra"||a.cat==="Förlossning"));
 function icRow(L){return`<div class="ic3">${L.map(([a,em,n])=>{const[k,v,g]=a.split(":");return`<button ${k==="go"?`data-go="${v}"`:`data-sheet="${v}"${g?` data-arg="${g}"`:""}`}><span>${em}</span>${n}</button>`}).join("")}</div>`}
 function jState(j){const s=D.cfg.jr[j.id]||{done:0,last:""};return{...s,fin:s.done>=j.steps.length,open:s.done<j.steps.length&&s.last!==today()}}
@@ -1367,7 +1385,7 @@ function journeyNudge(){const m=D.cfg.mode,act=JOURNEYS.find(j=>{const s=jState(
 function libList(){const q=LIBQ.trim().toLowerCase(),sv=LIBC==="★",L=ART.filter(a=>(sv?D.cfg.saved.includes(a.id):!LIBC||a.cat===LIBC)&&(!q||(a.t+" "+a.b.map(x=>x.join(" ")).join(" ")).toLowerCase().includes(q)));
   return L.length?L.map(a=>`<button class="hd" data-art="${a.id}" style="grid-template-columns:40px minmax(0,1fr) auto"><span class="aic" style="grid-row:span 2">${aic(a)}</span><b>${esc(a.t)}</b><span class="c">${D.cfg.saved.includes(a.id)?"★":""}</span><small>${esc(a.cat)} · ${Math.max(1,Math.round(a.b.reduce((s,x)=>s+x[1].split(" ").length,0)/180))} min</small></button>`).join(""):`<p class="note" style="margin:6px 0">${sv?"Inga sparade artiklar än. Tryck på ☆ i en artikel för att spara den.":"Inga träffar."}</p>`}
 function renderInsights(){const m=D.cfg.mode,pop=ART.filter(artFor(m));
-  const sc=(m==="preg"?[["sheet:week",img("lib/tape","📏"),"Bebisen vecka för vecka"],["sheet:week:1",img("modes/preg","🤰"),"Din kropp"]]:m==="baby"?[["go:g",img("lib/tape","📏"),"Tillväxt"],["sheet:report",img("lib/report","📄"),"Rapport"]]:[["go:a",img("lib/trends","📈"),"Mina trender"],["sheet:report",img("lib/report","📄"),"Rapport"]]).concat([["sheet:checker",img("stories/symptoms","🩺"),"Symtom\u00adkollen"],["go:f","💬","Fråga assistenten"]]);
+  const sc=(m==="preg"?[["sheet:week",img("lib/tape","📏"),"Bebisen vecka för vecka"],["sheet:week:1",img("modes/preg","🤰"),"Din kropp"]]:m==="baby"?[["go:g",img("lib/tape","📏"),"Tillväxt"],["sheet:report",img("lib/report","📄"),"Rapport"]]:[["sheet:report",img("lib/report","📄"),"Rapport"]]).concat([["sheet:checker",img("stories/symptoms","🩺"),"Symtom\u00adkollen"],["go:f","💬","Fråga assistenten"]]);
   $("i").innerHTML=`<div class="sheet">${icRow(sc)}</div>
   <div class="sheet"><b class="head">Guidade program</b>${journeyCards()}</div>
   <div class="sheet"><b class="head">Populärt ${m==="preg"?"under graviditeten":m==="baby"?"för bebisföräldrar":m==="ttc"?"när du försöker bli gravid":"för dig"}</b><div class="cards">${pop.map(a=>`<button class="card ${a.c}" data-art="${a.id}"><span class="em">${aic(a)}</span><span><small>${esc(a.cat)}</small>${esc(a.t)}</span></button>`).join("")}</div></div>
@@ -1522,19 +1540,19 @@ Object.assign(ACT,{async startShare(){if(!PCOL){toast("Partnerdelning fungerar n
   async copyCode(){try{await navigator.clipboard.writeText(showCode(D.cfg.share.code));toast("Koden är kopierad","ok")}catch(e){toast("Koden: "+showCode(D.cfg.share.code),"info",8000)}},
   async join(){const c=normCode($("jn_c").value);if(c.length!==8){toast("Koden har åtta tecken","warn");return}if(D.cfg.share.on&&c===D.cfg.share.code){toast("Det där är din egen kod","warn");return}D.cfg.partner=c;persist("cfg");closeSheet();PSNAP=null;follow(c);renderPartner();toast("Du följer nu det som delas med dig","ok")},
   async unfollow(){if(!await ask("Sluta följa?","Du ser inte längre det som delas med dig.","Sluta följa"))return;D.cfg.partner="";PSNAP=null;if(PUNSUB){try{PUNSUB()}catch(e){}PUNSUB=null}persist("cfg");renderPartner()}});
-/* First start: pick your goals (several allowed), then choose an empty start or an example to look around in. */
+/* First start: pick your goals (several allowed), then start straight away with your own details. */
 const GIMG={ttc:"get-pregnant",preg:"follow-pregnancy",cycle:"follow-period",kropp:"understand-body",flyt:"discharge",sex:"sex-life",baby:"baby-care"};
 const GOALS_L=[["ttc","🧪","Bli gravid","#ead7f3"],["preg","🤰","Följa min graviditet","#fde1e8"],["cycle","📅","Följa min mens","#d8e9f7"],["kropp","🌿","Förstå min kropp","#fde9e2"],["flyt","💧","Förstå mina flytningar","#e8dcf3"],["sex","💞","Förbättra mitt sexliv","#f3dde8"],["baby","👶","Ta hand om min bebis","#e2f1ea"]];
 function welcome(step){if(step!==2){$("wl_b").innerHTML=`<div class="logo lg">${img("identity/logo-mark","🌸")}</div><b>Vad har du för mål?</b><p>Välj så många du vill.</p><div class="goals">${GOALS_L.map(([k,em,n,c])=>`<button class="goal ${GOALS.includes(k)?"on":""}" data-goal="${k}"><span style="background:${c}">${img("goals/"+GIMG[k],em)}</span>${n}</button>`).join("")}</div>
-  <button class="none ${GOALS.includes("none")?"on":""}" data-goal="none"><i></i>Inget av ovan</button><button class="btn w" data-wnext ${GOALS.length?"":"disabled style='opacity:.45'"}>Nästa</button>`}
-  else $("wl_b").innerHTML=`<div class="logo">✨</div><b>Hur vill du börja?</b><p>Du kan alltid ändra senare.</p><button class="wopt" data-wm="empty"><span class="em">🌱</span><span><strong>Börja tomt</strong><small>Fyll i dina egna uppgifter</small></span></button><button class="wopt" data-wm="ex" style="border-style:dashed"><span class="em">👀</span><span><strong>Titta runt med exempeldata</strong><small>Påhittade data som du tar bort med ett tryck under Mina data</small></span></button><button class="lnk" data-wback style="display:block;margin:10px auto 0">‹ Tillbaka</button><p class="disc">Det du loggar är privat för dig. Prognoser är uppskattningar och fungerar inte som preventivmedel.</p>`;
+  <button class="none ${GOALS.includes("none")?"on":""}" data-goal="none"><i></i>Inget av ovan</button><button class="btn w" data-wnext ${GOALS.length?"":"disabled style='opacity:.45'"}>Kom igång</button><p class="disc">Det du loggar är privat för dig. Prognoser är uppskattningar och fungerar inte som preventivmedel.</p>`}
   $("wl").classList.add("on")}
 const goalMode=()=>GOALS.includes("preg")?"preg":GOALS.includes("baby")?"baby":GOALS.includes("ttc")?"ttc":"cycle";
 $("wl").addEventListener("click",e=>{const g=e.target.closest("[data-goal]");if(g){const k=g.dataset.goal;GOALS=k==="none"?(GOALS.includes("none")?[]:["none"]):GOALS.includes(k)?GOALS.filter(x=>x!==k):[...GOALS.filter(x=>x!=="none"),k];welcome(1);return}
-  if(e.target.closest("[data-wnext]")&&GOALS.length){welcome(2);return}if(e.target.closest("[data-wback]")){welcome(1);return}
-  const b=e.target.closest("[data-wm]");if(!b)return;const m=goalMode();$("wl").classList.remove("on");
-  if(b.dataset.wm==="ex"){seedExample();D.cfg.mode=m;D.cfg.goals=GOALS;persist("cfg");CM=null;SEL=null;render();go("h");toast("Exempeldata inlagd · Påhittad – ta bort den under Mina data","win",6500);return}
+  if(!e.target.closest("[data-wnext]")||!GOALS.length)return;const m=goalMode();$("wl").classList.remove("on");
   D.cfg.started=true;D.cfg.mode=m;D.cfg.goals=GOALS;persist("cfg");render();go("h");setTimeout(()=>openSheetKind("setup"),250)});
+
+/* Example data is no longer offered at the start. The tests still use it to fill the app. */
+function startExample(){const m=goalMode();$("wl").classList.remove("on");seedExample();D.cfg.mode=m;D.cfg.goals=GOALS;persist("cfg");CM=null;SEL=null;render();go("h")}
 /* Logg: one place to log feeds, diapers, sleep and anything else, see the day as a timeline,
    and set up your own schedules (fixed times, every N hours, or N hours after the last one). */
 const LACT={feedL:["🤱","Amning vänster","feed"],feedR:["🤱","Amning höger","feed"],bottle:["🍼","Flaska","feed"],solid:["🥣","Mat","feed"],diaper:["🧷","Blöja","diaper"],sleep:["😴","Sömn","sleep"],
@@ -1711,7 +1729,7 @@ function profCard(){const m=D.cfg.mode,edit=`<button class="btn soft" data-sheet
     if(!L.length)return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg("baby")}</div><div><b>Lägg till din bebis</b><small>Namn och födelsedag, så räknas åldern och råden ut</small></div></div><button class="btn w" data-act="newBaby">Lägg till bebis</button></div>`;
     return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg("baby")}</div><div><b>${esc(a.name||"Bebisen")}</b><small>${esc(ageTxt(a.birth))} · född ${a.birth?fmtD(a.birth,{day:"numeric",month:"long",year:"numeric"}):"–"}</small></div>${edit}</div>
     <div class="kids">${L.map(b=>`<button class="kid ${b.id===D.cfg.bid?"on":""}" data-kid="${b.id}"><span class="av">${modeImg("baby")}</span><span>${esc(b.name||"Bebis")}<small>${esc(ageTxt(b.birth))}</small></span></button>`).join("")}<button class="kid add" data-act="newBaby"><span class="av">+</span>Lägg till</button></div></div>`}
-  if(m==="preg"){const P=pregInfo();return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg("preg")}</div><div><b>${P?"Vecka "+P.w+"+"+P.d:"Ange BF"}</b><small>${P?"BF "+fmtD(P.due,{day:"numeric",month:"long",year:"numeric"}):"Beräknat förlossningsdatum saknas"}</small></div>${edit}</div></div>`}
+  if(m==="preg"){const P=pregInfo();return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg("preg")}</div><div><b>${P?"Vecka "+P.w+"+"+P.d:"Ange BF"}</b><small>${P?"BF "+fmtD(P.due,{day:"numeric",month:"long",year:"numeric"}):"Beräknat förlossningsdatum saknas"}</small></div>${edit}</div><button class="lnk" data-sheet="endpreg" style="display:block;margin:10px auto 0;min-height:44px">Graviditeten är avslutad</button></div>`}
   return`<div class="sheet keep prof"><div class="pinfo"><div class="av">${modeImg(m)}</div><div><b>Din cykel</b><small>${ST?ST.cyc:D.cfg.cyc} dagar · mens ${ST?ST.per:D.cfg.per} dagar${ST&&ST.n>=3?" · från dina loggar":" · din uppgift"}</small></div>${edit}</div></div>`}
 document.addEventListener("click",e=>{const k=e.target.closest("[data-kid]");if(k){switchBaby(k.dataset.kid);const b=D.cfg.babies.find(x=>x.id===k.dataset.kid);toast("Visar "+(b&&b.name||"bebisen"),"baby")}});
 Object.assign(ACT,{newBaby(){if(D.cfg.mode!=="baby")setMode("baby");openSheetKind("setup","new")},async rmBaby(){const C=D.cfg,id=C.bid,b=C.babies.find(x=>x.id===id);if(!await ask("Ta bort "+(b&&b.name||"bebisen")+"?","All loggning för den här bebisen raderas.","Ta bort"))return;const next=C.babies.find(x=>x.id!==id);C.babies=C.babies.filter(x=>x.id!==id);const nx=(D.baby.kids||{})[next.id]||{};BKEYS.forEach(k2=>D.baby[k2]=nx[k2]||(k2==="run"?null:[]));if(D.baby.kids)delete D.baby.kids[next.id];C.bid=next.id;C.bname=next.name;C.bbirth=next.birth;persist("baby");persist("cfg");closeSheet();render();toast("Borttagen","del")}});
@@ -1781,6 +1799,55 @@ pullToClose(document.querySelector("#dp .mbox"),()=>closeDP());
   const end=()=>{if(x0==null)return;x0=null;if(!drag)return;d.style.transition="";
     if(dx<-70){d.style.transform="";closeDrawer()}else d.style.transform=""};
   d.addEventListener("touchend",end);d.addEventListener("touchcancel",end)})();
+/* Ångra: every tap on a button remembers how your data looked just before. If that tap changed something and shows a
+   notice, the notice gets an Ångra button that puts everything back the way it was. */
+const UNDO_DOCS=["days","baby","preg","cfg"];
+let UNDO_SNAP=null;
+function undoSnap(){const o={};UNDO_DOCS.forEach(k=>o[k]=JSON.stringify(D[k]));return o}
+document.addEventListener("click",e=>{if(e.target.closest(".toast"))return;if(e.target.closest("button,[data-la],[data-act],[role=button]"))UNDO_SNAP={t:Date.now(),s:undoSnap()}},true);
+function undoChanged(s){return UNDO_DOCS.filter(k=>JSON.stringify(D[k])!==s[k])}
+function addUndo(t,kind){if(!t||!UNDO_SNAP||Date.now()-UNDO_SNAP.t>4000||kind==="bad"||kind==="warn")return;
+  const snap=UNDO_SNAP.s,ch=undoChanged(snap);if(!ch.length)return;UNDO_SNAP=null;
+  const b=document.createElement("button");b.className="tbtn und";b.textContent="Ångra";
+  b.onclick=e=>{e.stopPropagation();ch.forEach(k=>{D[k]=JSON.parse(snap[k]);persist(k)});
+    if($("lg").classList.contains("on")&&typeof paintLog==="function")paintLog();
+    render();dropToast(t);toast("Ångrat","ok",2200)};
+  t.appendChild(b);clearTimeout(t._t);t._t=setTimeout(()=>dropToast(t),6000)}
+{const _toast=toast;toast=function(msg,kind,ms){const t=_toast(msg,kind,ms);addUndo(t,kind);return t}}
+/* Ending a pregnancy in the app, gently. Reached from "Ändra" in the Graviditet tab and from the pregnancy settings.
+   A born baby moves you to Bebis. A loss moves you away from pregnancy content without celebrations; nothing is deleted. */
+let EPW=null;
+function sheetEndPreg(){
+  if(EPW==="born")return`<b>Grattis!</b><p>Fyll i när bebisen föddes, så följer Bäbiskoll bebisen från och med nu.</p><div class="form"><label for="ep_n">Namn eller smeknamn</label><input id="ep_n" maxlength="30" autocomplete="off"><label for="ep_b">Födelsedag</label>${dbtn("ep_b",today())}</div><div class="mact"><button class="btn out" data-ep="">Tillbaka</button><button class="btn" data-act="epBorn">Följ bebisen</button></div>`;
+  if(EPW==="loss")return`<b>Vi är så ledsna</b><p>Det du går igenom är tungt, och alla reagerar olika. Ta den tid du behöver.</p>
+    <p>Bäbiskoll slutar visa graviditetsveckor och påminnelser om graviditeten. Det du har loggat finns kvar, och du kan läsa det när du vill.</p>
+    <div class="form"><label>Vad vill du göra nu?</label></div>
+    <button class="wopt" data-act="epLoss" data-arg="cycle"><span class="em">${modeImg("cycle")}</span><span><strong>Följa min cykel</strong><small>Mensen kommer oftast tillbaka inom 4–8 veckor</small></span></button>
+    <button class="wopt" data-act="epLoss" data-arg="ttc"><span class="em">${modeImg("ttc")}</span><span><strong>Försöka bli gravid igen</strong><small>När det känns rätt för dig</small></span></button>
+    <button class="wopt" data-act="epLoss" data-arg="rest"><span class="em">${img("lib/tea","🫖")}</span><span><strong>Bara pausa</strong><small>Inga prognoser eller påminnelser just nu</small></span></button>
+    <p class="note">Kontakta vården direkt vid kraftig blödning, feber, illaluktande flytningar eller stark smärta. Ring 1177 om du är osäker. Spädbarnsfonden har stöd för dig som förlorat ett barn under graviditeten.</p>
+    <button class="lnk" data-ep="" style="display:block;margin:6px auto 0">‹ Tillbaka</button>`;
+  return`<b>Avsluta graviditeten i appen</b><p>Välj det som stämmer. Inget du loggat raderas.</p>
+    <button class="wopt" data-ep="born"><span class="em">${modeImg("baby")}</span><span><strong>Bebisen är född</strong><small>Fortsätt med att följa bebisen</small></span></button>
+    <button class="wopt" data-ep="loss"><span class="em">${img("lib/rose","🌹")}</span><span><strong>Graviditeten tog slut</strong><small>Missfall eller avbruten graviditet</small></span></button>
+    <button class="lnk" data-close style="display:block;margin:6px auto 0">Avbryt</button>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ep]");if(!b)return;EPW=b.dataset.ep||null;openSheet(sheetEndPreg(),"endpreg")});
+Object.assign(ACT,{
+  epBorn(){const n=$("ep_n").value.trim(),d=$("ep_b").value||today();D.preg.ended={d:today(),why:"born",due:D.cfg.due};persist("preg");EPW=null;closeSheet();setMode("baby");addBaby(n,d)},
+  epLoss(_,el){const to=el.dataset.arg;D.preg.ended={d:today(),why:"loss",due:D.cfg.due};persist("preg");D.cfg.due="";EPW=null;
+    if(to==="rest"){D.cfg.rest=true;D.cfg.toasts=D.cfg.toasts}else D.cfg.rest=false;
+    persist("cfg");closeSheet();setMode(to==="rest"?"cycle":to);document.querySelectorAll("#toasts .toast").forEach(dropToast)}});
+Object.assign(ACT,{unrest(){D.cfg.rest=false;persist("cfg");render()}});
+/* Picking another mode yourself ends a pause. */
+{const _sm=setMode;setMode=function(m,due){if(D.cfg.rest&&m!=="cycle")D.cfg.rest=false;return _sm(m,due)}}
+/* Backup to a file: saved to Downloads in the Android app, downloaded in a browser, read back with "Läs in säkerhetskopia". */
+async function importText(txt){let v;try{v=JSON.parse(txt);if(!v||!v.cfg||!v.days)throw 0}catch(e){toast("Det där ser inte ut som en kopia från Bäbiskoll","bad");return}
+  if(!await ask("Läsa in säkerhetskopian?","Det du har i appen nu ersätts med innehållet i kopian.","Läs in"))return;
+  const def=defaults();KEYS.forEach(k=>{if(v[k]){D[k]=merge(def[k],v[k]);persist(k)}});closeSheet();render();toast("Säkerhetskopian är inläst","ok")}
+Object.assign(ACT,{async saveBackup(){const name="babiskoll-"+today()+".json",data=JSON.stringify(D);
+  try{if(!DL)throw 0;await DL.save({filename:name,data});D.cfg.lastBackup=today();persist("cfg");toast("Säkerhetskopian är sparad · "+name+" i Hämtade filer","ok",5000);if(SHK==="data")openSheetKind("data")}
+  catch(e){try{await navigator.clipboard.writeText(data);toast("Kunde inte spara filen · Kopian är kopierad i stället – klistra in den i en anteckning","warn",6000)}catch(_){toast("Kunde inte spara säkerhetskopian","bad")}}}});
+document.addEventListener("change",e=>{if(e.target.id!=="im_f")return;const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(String(r.result));r.readAsText(f);e.target.value=""});
 /* Drawer */
 const openDrawer=()=>{$("drawer").classList.add("on");$("scrim").classList.add("on")},closeDrawer=()=>{$("drawer").classList.remove("on");$("scrim").classList.remove("on")};
 $("menu").onclick=()=>SUBV[TAB]?go(PREV):openDrawer();$("scrim").onclick=closeDrawer;

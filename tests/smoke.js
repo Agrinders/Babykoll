@@ -9,7 +9,7 @@ const path = require("path");
     pg.on("pageerror", e => errs.push(goal + ": " + e.message));
     await pg.goto(url);
     const g = await pg.$(`[data-goal=${goal}]`) || await pg.$("[data-goal]");
-    await g.click(); await pg.click("[data-wnext]"); await pg.click("[data-wm=ex]");
+    await g.click(); await pg.evaluate(() => startExample());
     await pg.waitForFunction(() => !document.getElementById("wl").classList.contains("on"), null, { timeout: 20000 });
     for (const t of ["h", "l", "g", "i"]) { await pg.click(`nav [data-go=${t}]`); await pg.waitForTimeout(150) }
     await pg.click("#fab"); await pg.waitForFunction(() => document.getElementById("sh").classList.contains("on"));

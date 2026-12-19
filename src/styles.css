@@ -493,3 +493,11 @@ nav button:active{transform:scale(.92)}
 .toast .tbtn{min-height:32px;padding:4px 12px;font-size:13px}
 .toast.warn b,.toast.bad b{white-space:normal}
 .toast.warn small,.toast.bad small{-webkit-line-clamp:4}
+/* Logg already shows every log button, so the + button is not needed there */
+html[data-pg=l] #fab{transform:scale(.4);opacity:0;pointer-events:none}
+#fab{transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .18s}
+/* Shorter day log */
+#lg_b.lgc .lx{display:none}
+.lgall{display:block;width:100%;text-align:center;margin:4px 0 6px;min-height:44px;font-weight:700}
+.pastebk{margin-top:14px}.pastebk summary{cursor:pointer;font-weight:700;color:var(--pen);min-height:44px;display:flex;align-items:center;justify-content:center}
+label.btn{display:flex;align-items:center;justify-content:center;cursor:pointer}

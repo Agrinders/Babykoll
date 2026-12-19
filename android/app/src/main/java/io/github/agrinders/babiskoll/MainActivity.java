@@ -13,6 +13,8 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -51,6 +53,8 @@ public class MainActivity extends Activity {
     private static final Pattern BUILD_RE = Pattern.compile("const BUILD=\"([0-9a-z]+)\"");
 
     private WebView web;
+    private ValueCallback<Uri[]> pick;
+    private static final int PICK = 7;
     private String bundledBuild = "";
     private volatile String currentBuild = "";
 
@@ -80,6 +84,22 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (HOST.equals(u.getHost())) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { /* nothing can open it */ }
+                return true;
+            }
+        });
+        // "Läs in säkerhetskopia": lets the page open the phone's file picker.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (pick != null) pick.onReceiveValue(null);
+                pick = cb;
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                    startActivityForResult(Intent.createChooser(i, "Välj säkerhetskopia"), PICK);
+                } catch (ActivityNotFoundException e) {
+                    pick = null;
+                    return false;
+                }
                 return true;
             }
         });
@@ -219,6 +239,15 @@ public class MainActivity extends Activity {
 
     private String versionName() {
         try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "1"; }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != PICK || pick == null) return;
+        Uri u = res == RESULT_OK && data != null ? data.getData() : null;
+        pick.onReceiveValue(u == null ? null : new Uri[]{u});
+        pick = null;
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }

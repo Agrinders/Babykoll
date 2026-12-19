@@ -1,6 +1,6 @@
 /* Reminders show as notifications when the app is open (checked on start and every minute).
    Each one shows once per day; the bell lists today's and what is coming. */
-function dueNow(){const T=today(),R=D.cfg.rem,m=D.cfg.mode,out=[],now=new Date(),hhmm=pad(now.getHours())+":"+pad(now.getMinutes());
+function dueNow(){if(D.cfg.rest)return[];const T=today(),R=D.cfg.rem,m=D.cfg.mode,out=[],now=new Date(),hhmm=pad(now.getHours())+":"+pad(now.getMinutes());
   if((m==="cycle"||m==="ttc")&&CUR){
     if(R.soon&&CUR.next&&CUR.to>=0&&CUR.to<=2&&!CUR.inPer)out.push(["soon",CUR.to===0?"Mensen väntas idag":"Mensen kommer om "+CUR.to+(CUR.to===1?" dag":" dagar"),"Ha skydd med dig","per"]);
     if(R.late&&CUR.late>=1&&CUR.late)out.push(["late","Mensen är "+CUR.late+(CUR.late===1?" dag":" dagar")+" sen",CUR.late>=2?"Ett graviditetstest kan ge besked":"Den kan komma när som helst","warn"]);
@@ -17,7 +17,7 @@ function checkRem(){if(!D.cfg.started||!$("lock").hidden)return;const T=today(),
   dueNow().forEach(([k,a,b,kind])=>{const key=T+"|"+k;if(seen[key])return;seen[key]=1;setTimeout(()=>toast(a+(b?" · "+b:""),kind,6000),400+n++*700)});
   Object.keys(seen).forEach(k=>{if(k.slice(0,10)<addD(T,-3))delete seen[k]});lsSet("babiskoll.seen",seen);bellDot()}
 function bellDot(){$("bell_d").hidden=!dueNow().length}
-function upcoming(){const T=today(),L=[],m=D.cfg.mode;
+function upcoming(){if(D.cfg.rest)return[];const T=today(),L=[],m=D.cfg.mode;
   if((m==="cycle"||m==="ttc")&&CUR){if(CUR.next)L.push([addD(CUR.next,-2),"Mensen närmar sig","per"]);for(let i=1;i<40;i++){const d=addD(T,i),mt=MAP[d]||{},my=MAP[addD(d,-1)]||{};if(mt.f&&!my.f){L.push([d,"Fertila fönstret börjar","fer"]);break}}if(CUR.ov>T)L.push([CUR.ov,"Trolig ägglossning","fer"])}
   if(m==="preg"){const P=pregInfo();if(P){L.push([addD(P.lmp,(P.w+1)*7),"Vecka "+(P.w+1)+" börjar","baby"]);L.push([P.due,"Beräknat förlossningsdatum","baby"])}}
   if(m==="preg")D.preg.appts.filter(a=>a.d>=T).forEach(a=>L.push([a.d,a.n+(a.t?" kl "+a.t:""),"info"]));
