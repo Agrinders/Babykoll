@@ -37,6 +37,7 @@ android {
 }
 
 // The web app is copied in at build time, so it works offline from the first start. Newer versions come from GitHub.
+// Signed with the key in the repo secrets KEYSTORE_B64 and KEYSTORE_PASSWORD.
 tasks.register("copyWeb", Copy) {
     from("../..") { include "index.html", "manifest.webmanifest", "version.json", "assets/**" }
     into "build/webassets/web"
